@@ -80,6 +80,7 @@ interface Props { plans: PlanDef[]; adminOrgId: string | null; initialCurrency?:
 
 export function PlanosClient({ plans, adminOrgId, initialCurrency }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeStep, setActiveStep] = useState(0);
   const [currency, setCurrency] = useState<Currency>(initialCurrency ?? 'EUR');
 
   useEffect(() => {
@@ -131,7 +132,6 @@ export function PlanosClient({ plans, adminOrgId, initialCurrency }: Props) {
       <section className="wis-hero-section">
         <div className="wis-wrap wis-hero">
           <div className="wis-hero-copy">
-            <span className="wis-badge">{HERO.badge}</span>
 
             <h1 className="wis-h1">
               {HERO.titulo.map((linha, i) => (
@@ -191,22 +191,9 @@ export function PlanosClient({ plans, adminOrgId, initialCurrency }: Props) {
               </figure>
             </div>
 
-            <div className="wis-trio">
-              {FEATURES.slice(0, 3).map((f, i) => {
-                const Icon = FEATURE_ICONS[i];
-                return (
-                  <div key={f.label} className="wis-card wis-trio-card">
-                    <span className="wis-icon-tile"><Icon size={22} strokeWidth={1.7} aria-hidden /></span>
-                    <h3>{f.label}</h3>
-                    <p>{f.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
-
             <div className="wis-feature-grid">
-              {FEATURES.slice(3).map((f, i) => {
-                const Icon = FEATURE_ICONS[i + 3];
+              {FEATURES.map((f, i) => {
+                const Icon = FEATURE_ICONS[i];
                 return (
                   <div key={f.label} className="wis-card wis-feature">
                     <span className="wis-icon-tile"><Icon size={20} strokeWidth={1.7} aria-hidden /></span>
@@ -233,21 +220,36 @@ export function PlanosClient({ plans, adminOrgId, initialCurrency }: Props) {
               <p className="wis-kicker">{COMO_FUNCIONA.kicker}</p>
               <h2 className="wis-h2">{COMO_FUNCIONA.titulo}</h2>
 
-              <ol className="wis-timeline">
-                {COMO_FUNCIONA.passos.map((s, i) => (
-                  <li key={s.n} className="wis-timeline-item">
-                    <div className="wis-timeline-text">
-                      <span className="wis-step-n">{s.n}</span>
-                      <h3>{s.title}</h3>
-                      <p>{s.desc}</p>
-                    </div>
-                    <figure className="wis-timeline-shot">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={TIMELINE_SHOTS[i].src} alt={TIMELINE_SHOTS[i].alt} loading="lazy" />
-                    </figure>
-                  </li>
-                ))}
-              </ol>
+              <div className="wis-tour">
+                <div className="wis-tour-steps" role="tablist" aria-label="Passos do ministério">
+                  {COMO_FUNCIONA.passos.map((st, i) => (
+                    <button
+                      key={st.n}
+                      type="button"
+                      role="tab"
+                      aria-selected={i === activeStep}
+                      className={`wis-tour-step${i === activeStep ? ' is-active' : ''}`}
+                      onClick={() => setActiveStep(i)}
+                    >
+                      <span className="wis-step-n">{st.n}</span>
+                      <span className="wis-tour-step-body">
+                        <h3>{st.title}</h3>
+                        <p>{st.desc}</p>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                <figure className="wis-tour-shot">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    key={activeStep}
+                    src={TIMELINE_SHOTS[activeStep].src}
+                    alt={TIMELINE_SHOTS[activeStep].alt}
+                    loading="lazy"
+                  />
+                </figure>
+              </div>
             </div>
           </Reveal>
         </div>
@@ -276,39 +278,6 @@ export function PlanosClient({ plans, adminOrgId, initialCurrency }: Props) {
                 adminOrgId={adminOrgId}
               />
             ))}
-          </div>
-
-          <div className="wis-compare" role="region" aria-label="Comparação de planos">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Recurso</th>
-                  {plans.map((p) => <th scope="col" key={p.key}>{p.label}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Pessoas</th>
-                  {plans.map((p) => <td key={p.key}>{p.maxPeople === null ? 'Ilimitadas' : p.maxPeople}</td>)}
-                </tr>
-                <tr>
-                  <th scope="row">Ministérios</th>
-                  {plans.map((p) => <td key={p.key}>{p.maxMinistries === null ? 'Ilimitados' : p.maxMinistries}</td>)}
-                </tr>
-                <tr>
-                  <th scope="row">Líderes</th>
-                  {plans.map((p) => <td key={p.key}>{p.maxLeaders === null ? 'Ilimitados' : p.maxLeaders}</td>)}
-                </tr>
-                {Object.entries(FEATURE_LABELS).map(([key, label]) => (
-                  <tr key={key}>
-                    <th scope="row">{label}</th>
-                    {plans.map((p) => (
-                      <td key={p.key}>{p.features.includes(key) ? <Check size={16} aria-label="Incluído" /> : <span aria-label="Não incluído">—</span>}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
 
           <p className="wis-plans-footer">{PLANOS.rodape}</p>
