@@ -18,10 +18,11 @@ import {
 import './planos.css';
 
 const TIMELINE_SHOTS = [
-  { src: '/screenshots/app-desktop-painel.webp', alt: 'Painel do WIS no computador' },
-  { src: '/screenshots/app-desktop-eventos.webp', alt: 'Eventos do WIS no computador, agrupados por mês' },
-  { src: '/screenshots/app-mobile-inicio.webp', alt: 'Início do WIS no telemóvel, com os próximos eventos' },
-  { src: '/screenshots/app-mobile-evento.webp', alt: 'Detalhe de um culto no WIS, com a equipa escalada e as confirmações' },
+  { src: '/screenshots/tour-1-selecionar-organizacao.webp', alt: 'Ecrã de seleção de organização no WIS' },
+  { src: '/screenshots/tour-2-ministerios.webp', alt: 'Lista de ministérios da organização no WIS' },
+  { src: '/screenshots/tour-3-pessoas.webp', alt: 'Lista de pessoas da equipa no WIS' },
+  { src: '/screenshots/tour-4-culto-dominical.webp', alt: 'Detalhe do Culto Dominical no WIS, com a equipa escalada por ministério' },
+  { src: '/screenshots/tour-5-eventos.webp', alt: 'Lista de eventos da organização no WIS, agrupada por mês' },
 ];
 
 const FEATURE_ICONS = [CalendarCheck, ListChecks, Music2, Bell, Layers, Users, BarChart3, Building2];

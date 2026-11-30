@@ -50,6 +50,7 @@ export const COMO_FUNCIONA = {
     { n: '02', title: 'Defina os ministérios', desc: 'Crie ministérios e funções do seu jeito.' },
     { n: '03', title: 'Convide a equipe', desc: 'Convide membros e líderes por código ou email.' },
     { n: '04', title: 'Publique o culto', desc: 'Monte escalas, setlist e compartilhe com todos.' },
+    { n: '05', title: 'Acompanhe os eventos', desc: 'Veja os próximos cultos, ensaios e encontros num só calendário.' },
   ],
 };
 
