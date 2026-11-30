@@ -17,6 +17,13 @@ import {
 } from './conteudo';
 import './planos.css';
 
+const TIMELINE_SHOTS = [
+  { src: '/screenshots/app-desktop-painel.webp', alt: 'Painel do WIS no computador' },
+  { src: '/screenshots/app-desktop-eventos.webp', alt: 'Eventos do WIS no computador, agrupados por mês' },
+  { src: '/screenshots/app-mobile-inicio.webp', alt: 'Início do WIS no telemóvel, com os próximos eventos' },
+  { src: '/screenshots/app-mobile-evento.webp', alt: 'Detalhe de um culto no WIS, com a equipa escalada e as confirmações' },
+];
+
 const FEATURE_ICONS = [CalendarCheck, ListChecks, Music2, Bell, Layers, Users, BarChart3, Building2];
 
 const NAV = [
@@ -184,9 +191,22 @@ export function PlanosClient({ plans, adminOrgId, initialCurrency }: Props) {
               </figure>
             </div>
 
-            <div className="wis-feature-grid">
-              {FEATURES.map((f, i) => {
+            <div className="wis-trio">
+              {FEATURES.slice(0, 3).map((f, i) => {
                 const Icon = FEATURE_ICONS[i];
+                return (
+                  <div key={f.label} className="wis-card wis-trio-card">
+                    <span className="wis-icon-tile"><Icon size={22} strokeWidth={1.7} aria-hidden /></span>
+                    <h3>{f.label}</h3>
+                    <p>{f.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="wis-feature-grid">
+              {FEATURES.slice(3).map((f, i) => {
+                const Icon = FEATURE_ICONS[i + 3];
                 return (
                   <div key={f.label} className="wis-card wis-feature">
                     <span className="wis-icon-tile"><Icon size={20} strokeWidth={1.7} aria-hidden /></span>
@@ -213,15 +233,21 @@ export function PlanosClient({ plans, adminOrgId, initialCurrency }: Props) {
               <p className="wis-kicker">{COMO_FUNCIONA.kicker}</p>
               <h2 className="wis-h2">{COMO_FUNCIONA.titulo}</h2>
 
-              <div className="wis-steps">
-                {COMO_FUNCIONA.passos.map((s) => (
-                  <div key={s.n} className="wis-card wis-step">
-                    <span className="wis-step-n" aria-hidden>{s.n}</span>
-                    <h3>{s.title}</h3>
-                    <p>{s.desc}</p>
-                  </div>
+              <ol className="wis-timeline">
+                {COMO_FUNCIONA.passos.map((s, i) => (
+                  <li key={s.n} className="wis-timeline-item">
+                    <div className="wis-timeline-text">
+                      <span className="wis-step-n">{s.n}</span>
+                      <h3>{s.title}</h3>
+                      <p>{s.desc}</p>
+                    </div>
+                    <figure className="wis-timeline-shot">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={TIMELINE_SHOTS[i].src} alt={TIMELINE_SHOTS[i].alt} loading="lazy" />
+                    </figure>
+                  </li>
                 ))}
-              </div>
+              </ol>
             </div>
           </Reveal>
         </div>
@@ -250,6 +276,39 @@ export function PlanosClient({ plans, adminOrgId, initialCurrency }: Props) {
                 adminOrgId={adminOrgId}
               />
             ))}
+          </div>
+
+          <div className="wis-compare" role="region" aria-label="Comparação de planos">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Recurso</th>
+                  {plans.map((p) => <th scope="col" key={p.key}>{p.label}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Pessoas</th>
+                  {plans.map((p) => <td key={p.key}>{p.maxPeople === null ? 'Ilimitadas' : p.maxPeople}</td>)}
+                </tr>
+                <tr>
+                  <th scope="row">Ministérios</th>
+                  {plans.map((p) => <td key={p.key}>{p.maxMinistries === null ? 'Ilimitados' : p.maxMinistries}</td>)}
+                </tr>
+                <tr>
+                  <th scope="row">Líderes</th>
+                  {plans.map((p) => <td key={p.key}>{p.maxLeaders === null ? 'Ilimitados' : p.maxLeaders}</td>)}
+                </tr>
+                {Object.entries(FEATURE_LABELS).map(([key, label]) => (
+                  <tr key={key}>
+                    <th scope="row">{label}</th>
+                    {plans.map((p) => (
+                      <td key={p.key}>{p.features.includes(key) ? <Check size={16} aria-label="Incluído" /> : <span aria-label="Não incluído">—</span>}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
 
           <p className="wis-plans-footer">{PLANOS.rodape}</p>

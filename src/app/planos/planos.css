@@ -696,3 +696,92 @@
 @media (max-width: 860px) {
   .wis-app-showcase { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ── Destaques (trio) ───────────────────────────────────────────────── */
+.wis-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2.75rem;
+}
+.wis-trio-card { padding: 1.75rem; }
+.wis-trio-card h3 { font-size: 1.15rem; }
+
+/* ── Como funciona: linha de tempo com capturas reais ───────────────── */
+.wis-timeline {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0 0 0 1.5rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+.wis-timeline::before {
+  content: '';
+  position: absolute;
+  left: 0.35rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 1px;
+  background: linear-gradient(180deg, var(--blue-hi), rgba(91, 140, 255, 0.08));
+}
+.wis-timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 2.5rem;
+  align-items: center;
+}
+.wis-timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -1.5rem;
+  top: 0.55rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background: var(--blue);
+  box-shadow: 0 0 0 4px rgba(20, 92, 255, 0.2);
+  transform: translateX(-0.2rem);
+}
+.wis-timeline-text h3 { font-size: 1.35rem; font-weight: 700; margin: 0.6rem 0 0.5rem; }
+.wis-timeline-text p { font-size: 0.98rem; line-height: 1.65; color: var(--text-2); margin: 0; max-width: 28rem; }
+.wis-timeline-shot {
+  margin: 0;
+  padding: 0.6rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, rgba(244, 246, 251, 0.06), rgba(244, 246, 251, 0.015));
+  box-shadow: 0 40px 70px -36px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+.wis-timeline-shot img { display: block; width: 100%; height: auto; border-radius: 0.9rem; }
+
+/* ── Tabela comparativa ─────────────────────────────────────────────── */
+.wis-compare {
+  margin-top: 4rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: rgba(244, 246, 251, 0.02);
+}
+.wis-compare table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.wis-compare th, .wis-compare td {
+  padding: 0.85rem 1rem;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.wis-compare thead th { font-weight: 700; color: var(--text); }
+.wis-compare tbody th { text-align: left; font-weight: 500; color: var(--text-2); }
+.wis-compare tbody tr:last-child th, .wis-compare tbody tr:last-child td { border-bottom: none; }
+.wis-compare td { color: var(--text); }
+.wis-compare td svg { color: #7fe3c0; }
+
+@media (max-width: 1024px) {
+  .wis-trio { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .wis-timeline-item { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+}
