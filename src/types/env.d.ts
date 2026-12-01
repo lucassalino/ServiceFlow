@@ -30,5 +30,11 @@ declare namespace NodeJS {
      * endpoints diferentes no Stripe, logo segredos diferentes).
      */
     STRIPE_WEBHOOK_SECRET?: string;
+    /**
+     * Chave privada VAPID (Web Push). Secret no painel, a MESMA nos dois
+     * Workers (dev e prd partilham a base de dados e as assinaturas).
+     * Opcional: sem ela o push é ignorado.
+     */
+    VAPID_PRIVATE_KEY?: string;
   }
 }

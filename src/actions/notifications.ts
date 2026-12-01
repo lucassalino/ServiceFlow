@@ -1,5 +1,6 @@
 'use server';
 
+import { sendPushToUsers } from '@/lib/web-push';
 import { createClient } from '@/lib/supabase/server';
 import type { AppNotification } from '@/types/models';
 
@@ -70,6 +71,16 @@ export async function notifyEventSchedulesAction(
 
   const { error: insertError } = await supabase.from('notifications').insert(rows);
   if (insertError) throw new Error(insertError.message);
+
+  // Push no telemóvel (só para quem ativou). Nunca lança.
+  const { data: ev } = await supabase.from('events').select('org_id').eq('id', eventId).maybeSingle();
+  const orgId = (ev as { org_id?: string } | null)?.org_id;
+  await sendPushToUsers(userIds, {
+    title: 'Nova escala',
+    body: message,
+    url: orgId ? `/${orgId}/schedule?event=${eventId}` : '/',
+    tag: `event-${eventId}`,
+  });
 
   return { notified: userIds.length };
 }
