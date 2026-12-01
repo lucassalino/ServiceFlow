@@ -57,11 +57,11 @@ export function PushOptIn() {
   if (state === 'loading' || state === 'unsupported') return null;
 
   return (
-    <div className="border-t border-border/60 bg-muted/30 px-4 py-3 text-xs">
+    <div className="border-t border-[color:var(--wis-border)] bg-[color:var(--wis-surface-2)] px-4 py-3 text-xs">
       {state === 'on' && (
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <BellRing className="h-3.5 w-3.5 text-primary" /> Notificações no telemóvel ativas
+            <BellRing className="h-3.5 w-3.5 text-[color:var(--wis-blue)]" /> Notificações no telemóvel ativas
           </span>
           <button onClick={disable} disabled={busy} className="text-muted-foreground underline-offset-2 hover:underline">
             Desativar
@@ -72,7 +72,7 @@ export function PushOptIn() {
       {state === 'off' && (
         <div className="space-y-2">
           <p className="text-muted-foreground">Recebe as escalas no telemóvel, mesmo com a app fechada.</p>
-          <Button size="sm" className="h-8 w-full rounded-xl" onClick={enable} disabled={busy}>
+          <Button size="sm" className="h-8 w-full rounded-xl bg-[color:var(--wis-blue)] text-white hover:bg-[color:var(--wis-blue-hover)]" onClick={enable} disabled={busy}>
             <BellRing className="mr-1.5 h-3.5 w-3.5" /> Ativar notificações
           </Button>
         </div>

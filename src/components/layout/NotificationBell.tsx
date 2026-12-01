@@ -46,25 +46,25 @@ export function NotificationBell({ orgId }: { orgId: string }) {
 
   function renderItem(n: AppNotification) {
     const content = (
-      <div className="group flex items-start gap-3 rounded-xl px-2.5 py-2.5 transition-colors hover:bg-accent/60">
+      <div className="group flex items-start gap-3 rounded-xl px-2.5 py-2.5 transition-colors hover:bg-[color:var(--wis-surface-2)]">
         <span
           className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${
-            n.is_read ? 'bg-muted text-muted-foreground' : 'bg-primary/15 text-primary'
+            n.is_read ? 'bg-[color:var(--wis-surface-3)] text-[color:var(--wis-text-3)]' : 'bg-[color:var(--wis-blue)]/15 text-[color:var(--wis-blue)]'
           }`}
         >
           <CalendarDays className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className={`line-clamp-2 text-[13px] leading-snug ${n.is_read ? 'text-muted-foreground' : 'font-medium text-foreground'}`}>
+          <p className={`line-clamp-2 text-[13px] leading-snug ${n.is_read ? 'text-[color:var(--wis-text-2)]' : 'font-medium text-[color:var(--wis-text)]'}`}>
             {n.message}
           </p>
-          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[color:var(--wis-text-3)]">
             {n.event && <span>{formatDate(n.event.date)}</span>}
             {n.event && <span aria-hidden>·</span>}
             <span>{timeAgo(n.sent_at)}</span>
           </p>
         </div>
-        {!n.is_read && <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-primary" aria-label="Por ler" />}
+        {!n.is_read && <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-[color:var(--wis-blue)]" aria-label="Por ler" />}
       </div>
     );
     return n.event_id ? (
@@ -80,7 +80,7 @@ export function NotificationBell({ orgId }: { orgId: string }) {
 
   const section = (label: string, items: AppNotification[]) => items.length > 0 && (
     <div className="px-1.5 pb-1">
-      <p className="px-2.5 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/80">{label}</p>
+      <p className="px-2.5 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--wis-text-3)]">{label}</p>
       {items.map(renderItem)}
     </div>
   );
@@ -100,13 +100,13 @@ export function NotificationBell({ orgId }: { orgId: string }) {
       <PopoverContent
         align="end"
         collisionPadding={12}
-        className="w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border-border/60 bg-card p-0 shadow-2xl"
+        className="w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border-[color:var(--wis-border)] bg-[color:var(--wis-surface)] p-0 text-[color:var(--wis-text)] shadow-2xl"
       >
         <div className="flex items-center justify-between px-4 pb-2 pt-3.5">
           <div className="flex items-center gap-2">
             <p className="text-[15px] font-semibold">Notificações</p>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary">
+              <span className="rounded-full bg-[color:var(--wis-blue)]/15 px-2 py-0.5 text-[11px] font-semibold text-[color:var(--wis-blue)]">
                 {unreadCount} {unreadCount === 1 ? 'nova' : 'novas'}
               </span>
             )}
@@ -116,7 +116,7 @@ export function NotificationBell({ orgId }: { orgId: string }) {
               onClick={() => markAllRead.mutate()}
               disabled={markAllRead.isPending}
               title="Marcar todas como lidas"
-              className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+              className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[color:var(--wis-blue)] transition-colors hover:bg-[color:var(--wis-blue)]/10"
             >
               <CheckCheck className="h-3.5 w-3.5" />
               Ler todas
