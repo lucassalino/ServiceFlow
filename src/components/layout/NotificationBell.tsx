@@ -68,7 +68,7 @@ export function NotificationBell({ orgId }: { orgId: string }) {
       </div>
     );
     return n.event_id ? (
-      <Link key={n.id} href={`/${orgId}/schedule?event=${n.event_id}`} onClick={() => handleOpenNotification(n)} className="block">
+      <Link key={n.id} href={`/${orgId}/events?event=${n.event_id}`} onClick={() => handleOpenNotification(n)} className="block">
         {content}
       </Link>
     ) : (

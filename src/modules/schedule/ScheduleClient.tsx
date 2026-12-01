@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
   Plus, X, Check, Users, ChevronDown, ChevronRight,
@@ -585,11 +586,20 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-export function ScheduleClient({ orgId: _orgId }: Props) {
+export function ScheduleClient({ orgId }: Props) {
   const { data: events = [], isLoading: eventsLoading } = useEvents();
   const { activeMembership } = useOrgStore();
   // Admins e líderes gerem escalas (criar/editar). RLS permite ambos.
   const isAdmin = activeMembership?.role === 'admin' || activeMembership?.role === 'leader';
+  const router = useRouter();
+
+  // A tela de Escalas é só de admin/líder. Um membro que chegue por um link
+  // antigo (ex.: notificação) vai para o evento correspondente.
+  useEffect(() => {
+    if (!activeMembership || isAdmin) return;
+    const event = new URLSearchParams(window.location.search).get('event');
+    router.replace(`/${orgId}/events${event ? `?event=${encodeURIComponent(event)}` : ''}`);
+  }, [activeMembership, isAdmin, orgId, router]);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [addMinistryOpen, setAddMinistryOpen] = useState(false);
   const [mobileShowDetail, setMobileShowDetail] = useState(false);

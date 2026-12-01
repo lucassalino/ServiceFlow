@@ -78,7 +78,7 @@ export async function notifyEventSchedulesAction(
   const push = await sendPushToUsers(userIds, {
     title: 'Nova escala',
     body: message,
-    url: orgId ? `/${orgId}/schedule?event=${eventId}` : '/',
+    url: orgId ? `/${orgId}/events?event=${eventId}` : '/',
     tag: `event-${eventId}`,
   });
 
