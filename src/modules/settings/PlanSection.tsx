@@ -8,6 +8,7 @@ import { getPlan } from '@/lib/plans';
 import { PlansDialog } from './PlansDialog';
 import { createBillingPortalSessionAction } from '@/actions/stripe-checkout';
 import { PlanLimitRings } from './PlanLimitRing';
+import { reportError } from '@/stores/errorDialogStore';
 
 // Sub-secção "plana" (sem moldura própria) para integrar no cartão Organização.
 function Card({ title, icon, accent, children }: {
@@ -45,7 +46,7 @@ export function PlanSection({ orgId }: Props) {
       }
       toast.error(result.message);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao abrir o portal de faturação');
+      reportError(e, 'Erro ao abrir o portal de faturação');
     } finally {
       setPortalLoading(false);
     }

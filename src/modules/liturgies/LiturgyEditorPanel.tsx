@@ -13,6 +13,7 @@ import { formatDate } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LiturgyMomentDialog } from './LiturgyMomentDialog';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props {
   /** Roteiro a editar, ou null para criar um novo. */
@@ -111,7 +112,7 @@ export function LiturgyEditorPanel({ liturgy, onClose }: Props) {
       }
       onClose();
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar o roteiro');
+      reportError(e, 'Erro ao guardar o roteiro');
     }
   }
 

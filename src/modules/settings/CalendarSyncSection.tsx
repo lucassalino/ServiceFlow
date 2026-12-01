@@ -11,6 +11,7 @@ import {
 import { copyToClipboard, formatDate } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { FeatureGate } from '@/components/FeatureGate';
+import { reportError } from '@/stores/errorDialogStore';
 
 /**
  * Subscrição do calendário pessoal.
@@ -33,7 +34,7 @@ export function CalendarSyncSection({ orgId }: { orgId: string }) {
   const create = useMutation({
     mutationFn: () => createCalendarFeedAction(orgId),
     onSuccess: () => { invalidate(); toast.success('Link criado'); },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : 'Erro'),
+    onError: (e: unknown) => reportError(e, 'Erro'),
   });
 
   const regenerate = useMutation({
@@ -42,13 +43,13 @@ export function CalendarSyncSection({ orgId }: { orgId: string }) {
       invalidate(); setConfirmRegen(false);
       toast.success('Link novo gerado. O anterior deixou de funcionar.');
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : 'Erro'),
+    onError: (e: unknown) => reportError(e, 'Erro'),
   });
 
   const remove = useMutation({
     mutationFn: () => deleteCalendarFeedAction(orgId),
     onSuccess: () => { invalidate(); toast.success('Sincronização desativada'); },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : 'Erro'),
+    onError: (e: unknown) => reportError(e, 'Erro'),
   });
 
   async function handleCopy() {

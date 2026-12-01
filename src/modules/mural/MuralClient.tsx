@@ -20,6 +20,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { reportError } from '@/stores/errorDialogStore';
 
 function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -42,7 +43,7 @@ export function MuralClient() {
       toast.success('Recado removido');
       setDeleteTarget(null);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao remover');
+      reportError(e, 'Erro ao remover');
     }
   }
 
@@ -215,7 +216,7 @@ function AnnouncementFormDialog({
       }
       onOpenChange(false);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+      reportError(e, 'Erro ao guardar');
     }
   }
 

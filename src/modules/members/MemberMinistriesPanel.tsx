@@ -9,6 +9,7 @@ import { MEMBER_FUNCTIONS } from '@/lib/constants';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
+import { reportError } from '@/stores/errorDialogStore';
 
 type Assignment = { ministryId: string; functions: string[] };
 
@@ -60,7 +61,7 @@ export function MemberMinistriesPanel({ userId, memberName, memberAvatar, onBack
       toast.success('Ministérios actualizados');
       onBack();
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+      reportError(e, 'Erro ao guardar');
     }
   }
 

@@ -16,6 +16,7 @@ import {
   FAQ_TITULO, FAQ, INSTALACAO, FOOTER, AVISO_CHECKOUT,
 } from './conteudo';
 import './planos.css';
+import { reportError } from '@/stores/errorDialogStore';
 
 const TIMELINE_SHOTS = [
   { src: '/screenshots/tour-1-selecionar-organizacao.webp', alt: 'Ecrã de seleção de organização no WIS' },
@@ -388,7 +389,7 @@ function PlanCard({ plan, tier, currency, previousFeatures, previousLabel, admin
       }
       toast.error(result.message);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao iniciar o checkout');
+      reportError(e, 'Erro ao iniciar o checkout');
     } finally {
       setLoading(false);
     }

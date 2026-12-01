@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Mail } from 'lucide-react';
 import { fetchEmailOptOutAction, setEmailOptOutAction } from '@/actions/email-preferences';
 import { SUPPORT_EMAIL } from '@/lib/email/templates/layout';
+import { reportError } from '@/stores/errorDialogStore';
 
 export function EmailPreferencesSection() {
   const qc = useQueryClient();
@@ -27,7 +28,7 @@ export function EmailPreferencesSection() {
     },
     onError: (e: unknown) => {
       setEnabled((v) => !v); // reverte o otimismo
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+      reportError(e, 'Erro ao guardar');
     },
   });
 

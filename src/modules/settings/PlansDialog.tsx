@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { PLAN_LIST, type PlanKey } from '@/lib/plans';
 import { createCheckoutSessionAction } from '@/actions/stripe-checkout';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props {
   open: boolean;
@@ -38,7 +39,7 @@ export function PlansDialog({ open, onOpenChange, currentPlan, orgId }: Props) {
       }
       toast.error(result.message);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao iniciar o checkout');
+      reportError(e, 'Erro ao iniciar o checkout');
     } finally {
       setLoadingKey(null);
     }

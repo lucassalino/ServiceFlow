@@ -41,6 +41,7 @@ import type { Ministry, EventMinistry, EventSchedule, MinistryMember } from '@/t
 interface Props { orgId: string }
 
 import { EventActivityTab } from '@/modules/events/EventDetailPanel';
+import { reportError } from '@/stores/errorDialogStore';
 
 // ── Shared dark badge ────────────────────────────────────────────────────────
 
@@ -77,7 +78,7 @@ function AddMinistryDialog({
       toast.success('Ministério adicionado');
       onOpenChange(false);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao adicionar');
+      reportError(e, 'Erro ao adicionar');
     }
   }
 
@@ -184,7 +185,7 @@ function PersonDialog({
         setSelectedFunctions([]);
         onOpenChange(false);
       } catch (e: unknown) {
-        toast.error(e instanceof Error ? e.message : 'Erro ao adicionar');
+        reportError(e, 'Erro ao adicionar');
       }
     } else {
       if (!editTarget) return;
@@ -193,7 +194,7 @@ function PersonDialog({
         toast.success('Escala actualizada');
         onOpenChange(false);
       } catch (e: unknown) {
-        toast.error(e instanceof Error ? e.message : 'Erro ao actualizar');
+        reportError(e, 'Erro ao actualizar');
       }
     }
   }
@@ -327,7 +328,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
     try {
       await checkInSchedule.mutateAsync({ id: schedule.id, eventMinistryId: em.id, checkedIn });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 
@@ -337,7 +338,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
       toast.success('Ministério removido');
       setConfirmRemoveOpen(false);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 
@@ -346,7 +347,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
       await removePerson.mutateAsync({ id: schedule.id, eventMinistryId: em.id });
       toast.success('Pessoa removida');
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 
@@ -356,7 +357,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
       await confirmSchedule.mutateAsync({ id: schedule.id, eventMinistryId: em.id, confirmed });
       setAttendanceTarget(null);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 

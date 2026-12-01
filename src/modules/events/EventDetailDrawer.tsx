@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { X, Calendar, Clock, MapPin, Check, Minus, Music2 } from 'lucide-react';
-import { toast } from 'sonner';
 import {
   useEventMinistries,
   useEventSchedules,
@@ -14,6 +13,7 @@ import { formatDate, formatTime, getInitials } from '@/lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useOrgStore } from '@/stores/orgStore';
 import type { Event, EventMinistry, Ministry, EventSchedule, Song } from '@/types/models';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props {
   event: Event | null;
@@ -248,7 +248,7 @@ function MinistrySection({
         confirmed: next === null ? false : next,
       });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 

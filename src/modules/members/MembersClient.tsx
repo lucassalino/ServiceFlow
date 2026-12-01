@@ -28,6 +28,7 @@ const PanelLoading = () => (
 const MemberDetailPanel = dynamic(() => import('./MemberDetailPanel').then((m) => m.MemberDetailPanel), { loading: PanelLoading, ssr: false });
 
 import { APP_URL } from '@/lib/app-url';
+import { reportError } from '@/stores/errorDialogStore';
 
 type MemberWithProfile = OrganizationMember & {
   profile: { full_name: string; email: string; avatar_url: string | null };
@@ -99,7 +100,7 @@ export function MembersClient() {
       setInviteEmail('');
     } catch (e: unknown) {
       if (planLimit.handleError(e)) return;
-      toast.error(e instanceof Error ? e.message : 'Erro ao criar convite');
+      reportError(e, 'Erro ao criar convite');
     }
   }
 
@@ -108,7 +109,7 @@ export function MembersClient() {
     try {
       await deleteInvite.mutateAsync({ orgId: activeOrg.id, inviteId });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao cancelar');
+      reportError(e, 'Erro ao cancelar');
     }
   }
 
@@ -150,7 +151,7 @@ export function MembersClient() {
       toast.success('Papel actualizado');
     } catch (e: unknown) {
       if (planLimit.handleError(e)) return;
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 
@@ -161,7 +162,7 @@ export function MembersClient() {
       toast.success(`${removeTarget.profile.full_name} removido da organização`);
       setRemoveTarget(null);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 

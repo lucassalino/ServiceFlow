@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { getInitials } from '@/lib/utils';
+import { reportError } from '@/stores/errorDialogStore';
 
 type OrgMemberish = { user_id: string; is_active: boolean; profile?: { full_name: string; avatar_url?: string | null } };
 
@@ -88,7 +89,7 @@ export function FamilySection({ orgId }: { orgId: string }) {
       setSearch('');
       setNewPreference('junto');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao enviar');
+      reportError(e, 'Erro ao enviar');
     }
   }
 
@@ -128,13 +129,13 @@ export function FamilySection({ orgId }: { orgId: string }) {
                   <div style={{ display: 'flex', gap: '0.4rem' }}>
                     <Button size="sm" disabled={respond.isPending} onClick={async () => {
                       try { await respond.mutateAsync({ rowId: r.rowId, accept: true }); toast.success('Confirmado'); }
-                      catch (e) { toast.error(e instanceof Error ? e.message : 'Erro'); }
+                      catch (e) { reportError(e, 'Erro'); }
                     }}>
                       <Check className="h-3.5 w-3.5" /> Aceitar
                     </Button>
                     <Button size="sm" variant="outline" disabled={respond.isPending} onClick={async () => {
                       try { await respond.mutateAsync({ rowId: r.rowId, accept: false }); toast.success('Recusado'); }
-                      catch (e) { toast.error(e instanceof Error ? e.message : 'Erro'); }
+                      catch (e) { reportError(e, 'Erro'); }
                     }}>
                       <X className="h-3.5 w-3.5" /> Recusar
                     </Button>
@@ -165,7 +166,7 @@ export function FamilySection({ orgId }: { orgId: string }) {
                       disabled={update.isPending}
                       onChange={async (p) => {
                         try { await update.mutateAsync({ rowId: r.rowId, preference: p }); toast.success('Enviado para reconfirmação'); }
-                        catch (e) { toast.error(e instanceof Error ? e.message : 'Erro'); }
+                        catch (e) { reportError(e, 'Erro'); }
                       }}
                     />
                   </div>
@@ -180,7 +181,7 @@ export function FamilySection({ orgId }: { orgId: string }) {
                     disabled={remove.isPending}
                     onClick={async () => {
                       try { await remove.mutateAsync(r.rowId); toast.success('Removido'); }
-                      catch (e) { toast.error(e instanceof Error ? e.message : 'Erro'); }
+                      catch (e) { reportError(e, 'Erro'); }
                     }}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--wis-text-4)', padding: '0.2rem' }}
                   >

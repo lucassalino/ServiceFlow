@@ -10,6 +10,7 @@ import type { Ministry } from '@/types/models';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
+import { reportError } from '@/stores/errorDialogStore';
 
 type MemberEntry = { userId: string; functions: string[] };
 type OrgMember = {
@@ -66,7 +67,7 @@ export function MinistryMembersPanel({ ministry, onBack }: Props) {
       toast.success('Participantes actualizados');
       onBack();
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+      reportError(e, 'Erro ao guardar');
     } finally {
       setSaving(false);
     }

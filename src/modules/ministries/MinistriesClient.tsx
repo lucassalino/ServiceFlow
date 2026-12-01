@@ -13,6 +13,7 @@ import { useDowngradeLock } from '@/hooks/useDowngradeLock';
 import { DOWNGRADE_LOCK_MESSAGE } from '@/lib/downgrade-lock';
 import type { Ministry } from '@/types/models';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { reportError } from '@/stores/errorDialogStore';
 
 const PanelLoading = () => (
   <div className="flex items-center justify-center p-16">
@@ -57,7 +58,7 @@ export function MinistriesClient() {
       toast.success(m.is_active ? `"${m.name}" desactivado` : `"${m.name}" activado`);
       if (detailMinistry?.id === m.id) setDetailMinistry({ ...m, is_active: !m.is_active });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao actualizar');
+      reportError(e, 'Erro ao actualizar');
     }
   }
 
@@ -69,7 +70,7 @@ export function MinistriesClient() {
       setDeleteTarget(null);
       if (detailMinistry?.id === deleteTarget.id) setDetailMinistry(null);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao remover');
+      reportError(e, 'Erro ao remover');
     }
   }
 

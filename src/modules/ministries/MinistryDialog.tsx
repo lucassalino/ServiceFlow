@@ -14,6 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
+import { reportError } from '@/stores/errorDialogStore';
 
 type MinistryMemberEntry = { userId: string; functions: string[] };
 type OrgMemberWithProfile = {
@@ -76,7 +77,7 @@ export function MinistryDialog({ ministry, open, onOpenChange }: Props) {
       toast.success('Membros actualizados');
       onOpenChange(false);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+      reportError(e, 'Erro ao guardar');
     } finally {
       setSaving(false);
     }

@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FeatureGate } from '@/components/FeatureGate';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props {
   eventId: string | null;
@@ -57,7 +58,7 @@ export function EmailNotifyDialog({ eventId, open, onOpenChange }: Props) {
       }
     },
     onError: (e: unknown) =>
-      toast.error(e instanceof Error ? e.message : 'Erro ao enviar emails'),
+      reportError(e, 'Erro ao enviar emails'),
   });
 
   function toggle(id: string) {

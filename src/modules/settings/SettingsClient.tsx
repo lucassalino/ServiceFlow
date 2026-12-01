@@ -36,6 +36,7 @@ import { CalendarSyncSection } from './CalendarSyncSection';
 import { PlanSection } from './PlanSection';
 import { FeatureVisibilitySection } from './FeatureVisibilitySection';
 import { DowngradeLockScreen } from './DowngradeLockScreen';
+import { reportError } from '@/stores/errorDialogStore';
 
 const profileSchema = z.object({
   full_name: z.string().min(1, 'Nome obrigatório'),
@@ -172,7 +173,7 @@ export function SettingsClient({ orgId }: Props) {
       if (activeMembership) setActiveOrg({ ...activeOrg, logo_url: logoUrl }, activeMembership);
       toast.success('Logótipo atualizado');
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao carregar logótipo');
+      reportError(err, 'Erro ao carregar logótipo');
     } finally {
       setOrgLogoUploading(false);
     }
@@ -215,7 +216,7 @@ export function SettingsClient({ orgId }: Props) {
       });
       toast.success('Foto de perfil atualizada');
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao atualizar foto');
+      reportError(err, 'Erro ao atualizar foto');
     } finally {
       URL.revokeObjectURL(preview);
       setAvatarPreview(null);
@@ -237,7 +238,7 @@ export function SettingsClient({ orgId }: Props) {
       });
       toast.success('Perfil atualizado');
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao atualizar perfil');
+      reportError(err, 'Erro ao atualizar perfil');
     }
   }
 
@@ -273,7 +274,7 @@ export function SettingsClient({ orgId }: Props) {
       document.cookie = 'sf_last_org=; path=/; max-age=0';
       window.location.href = '/';
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao saír da organização');
+      reportError(err, 'Erro ao saír da organização');
       setLeaveOrgOpen(false);
     }
   }
@@ -291,7 +292,7 @@ export function SettingsClient({ orgId }: Props) {
       setTransferOpen(false);
       setTransferTargetId('');
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao transferir administração');
+      reportError(err, 'Erro ao transferir administração');
     }
   }
 
@@ -308,7 +309,7 @@ export function SettingsClient({ orgId }: Props) {
       document.cookie = 'sf_last_org=; path=/; max-age=0';
       window.location.href = '/';
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao eliminar a organização');
+      reportError(err, 'Erro ao eliminar a organização');
       setDeleteOrgOpen(false);
     }
   }
@@ -319,7 +320,7 @@ export function SettingsClient({ orgId }: Props) {
       toast.success('Conta eliminada');
       router.push('/login');
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao eliminar conta');
+      reportError(err, 'Erro ao eliminar conta');
       setDeleteAccountOpen(false);
     }
   }

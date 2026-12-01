@@ -15,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { EmailNotifyDialog } from './EmailNotifyDialog';
 import type { Event } from '@/types/models';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props { event: Event; orgName: string }
 
@@ -51,7 +52,7 @@ export function NotifyScheduleButton({ event, orgName }: Props) {
       setSelectedIds(new Set(contacts.filter((c) => c.phone).map((c) => c.userId)));
       setWhatsappContacts(contacts);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao publicar escala');
+      reportError(e, 'Erro ao publicar escala');
     }
   }
 
@@ -62,7 +63,7 @@ export function NotifyScheduleButton({ event, orgName }: Props) {
       setAppNotified(true);
       toast.success(`${result.notified} ${result.notified === 1 ? 'pessoa notificada' : 'pessoas notificadas'} na app.`);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao notificar');
+      reportError(e, 'Erro ao notificar');
     }
   }
 

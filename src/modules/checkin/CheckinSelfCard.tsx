@@ -4,6 +4,7 @@ import { CheckCircle2, LogOut, UserCheck, CalendarX2, Loader2 } from 'lucide-rea
 import { toast } from 'sonner';
 import { useMyCheckinStatus, useCheckInSelf } from '@/hooks/useCheckin';
 import { formatTime } from '@/lib/utils';
+import { reportError } from '@/stores/errorDialogStore';
 // [DESATIVADO por agora — leitura de QR pela câmara. Para reativar, repor o
 // modal e trocar useCheckInSelf por useCheckInWithScan.]
 // import { useState } from 'react';
@@ -26,7 +27,7 @@ export function CheckinSelfCard({ orgId, compact = false }: Props) {
       await checkIn.mutateAsync({ scheduleId: status.scheduleId, checkedIn });
       toast.success(checkedIn ? 'Presença confirmada!' : 'Até à próxima!');
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao confirmar presença');
+      reportError(e, 'Erro ao confirmar presença');
     }
   }
 

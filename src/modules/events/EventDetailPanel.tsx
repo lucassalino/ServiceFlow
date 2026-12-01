@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Calendar, Clock, MapPin, Check, X, Minus, Music2, Youtube, ExternalLink, Users, ListMusic, Timer, Printer, CalendarPlus, GripVertical, ChevronDown, ClipboardList, FileText, History } from 'lucide-react';
-import { toast } from 'sonner';
 import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -32,6 +31,7 @@ import { useLiturgies } from '@/hooks/useLiturgies';
 import { SongInfoDialog } from '@/modules/songs/SongInfoDialog';
 import { ConfirmAttendanceDialog } from '@/components/ConfirmAttendanceDialog';
 import { NotifyScheduleButton } from './NotifyScheduleButton';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props {
   event: Event;
@@ -474,7 +474,7 @@ function MinistrySection({
       setAttendanceTarget(null);
       if (confirmed) setSaveDialogOpen(true);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 

@@ -34,6 +34,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn, getInitials } from '@/lib/utils';
+import { reportError } from '@/stores/errorDialogStore';
 
 // ── Schema ───────────────────────────────────────────────────────────────────
 
@@ -327,7 +328,7 @@ export function EventDialog({ event, open, onOpenChange }: Props) {
       qc.invalidateQueries({ queryKey: ['event-ministries', eventId] });
       onOpenChange(false);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+      reportError(e, 'Erro ao guardar');
     } finally {
       setSaving(false);
     }

@@ -36,6 +36,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { getInitials } from '@/lib/utils';
 import { SongCsvImportDialog } from '@/modules/songs/SongCsvImportDialog';
 import type { ImportedSong } from '@/actions/setlist-import';
+import { reportError } from '@/stores/errorDialogStore';
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 
@@ -371,7 +372,7 @@ export function EventCreatePanel({ onBack }: Props) {
       setSongKeys((k) => ({ ...k, ...keys }));
       toast.success(`${picked.length} música(s) selecionada(s)`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao selecionar músicas');
+      reportError(e, 'Erro ao selecionar músicas');
     } finally {
       setAutoPicking(false);
     }
@@ -437,7 +438,7 @@ export function EventCreatePanel({ onBack }: Props) {
         toast.success('Evento criado com sucesso');
         onBack();
       } catch (e: unknown) {
-        toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+        reportError(e, 'Erro ao guardar');
       } finally {
         setSaving(false);
       }

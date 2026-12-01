@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props {
   userId: string;
@@ -63,7 +64,7 @@ export function MemberMinistriesDialog({ userId, memberName, open, onOpenChange 
       toast.success('Ministérios actualizados');
       onOpenChange(false);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+      reportError(e, 'Erro ao guardar');
     }
   }
 
