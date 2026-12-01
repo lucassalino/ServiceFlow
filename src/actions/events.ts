@@ -108,27 +108,40 @@ export async function deleteEventAction(id: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
-export async function uploadEventImageAction(formData: FormData): Promise<string> {
+export type UploadImageResult = { ok: true; url: string } | { ok: false; message: string };
+
+/**
+ * Devolve o erro em vez de o lançar: em produção o Next esconde a mensagem de
+ * um Error lançado numa Server Action, e o utilizador só via um erro genérico.
+ */
+export async function uploadEventImageAction(formData: FormData): Promise<UploadImageResult> {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) throw new Error('Sessão expirada');
-  const file = formData.get('file');
+  if (authError || !user) return { ok: false, message: 'Sessão expirada — entra novamente.' };
+
+  // Sem `instanceof File`: no Cloudflare Workers o ficheiro do FormData pode
+  // vir de outra implementação de File e o instanceof falhar.
+  const file = formData.get('file') as (Blob & { name?: string }) | string | null;
   const orgId = String(formData.get('orgId') ?? '');
-  if (!(file instanceof File)) throw new Error('Ficheiro inválido');
-  if (!/^[0-9a-f-]{36}$/.test(orgId)) throw new Error('Organização inválida');
-  const EXT_BY_TYPE: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-  const ext = EXT_BY_TYPE[file.type];
-  if (!ext) throw new Error('Formato não suportado — usa JPG, PNG ou WebP');
-  if (file.size > 5 * 1024 * 1024) throw new Error('Imagem demasiado grande (máximo 5 MB)');
-  const path = `${orgId}/${crypto.randomUUID()}.${ext}`;
+  if (!file || typeof file === 'string' || typeof file.arrayBuffer !== 'function') {
+    return { ok: false, message: 'Ficheiro de imagem inválido.' };
+  }
+  if (!/^[0-9a-f-]{36}$/i.test(orgId)) return { ok: false, message: 'Organização inválida.' };
+
+  const EXT_BY_TYPE: Record<string, string> = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  const ext = EXT_BY_TYPE[(file.type || '').toLowerCase()];
+  if (!ext) return { ok: false, message: 'Formato de imagem não suportado — usa JPG, PNG ou WebP.' };
+  if (file.size > 5 * 1024 * 1024) return { ok: false, message: 'Imagem demasiado grande (máximo 5 MB).' };
+
+  const path = `${orgId.toLowerCase()}/${crypto.randomUUID()}.${ext}`;
   const buffer = new Uint8Array(await file.arrayBuffer());
   const { error } = await supabase.storage.from('events').upload(path, buffer, {
     contentType: file.type,
     upsert: false,
   });
-  if (error) throw new Error(error.message);
+  if (error) return { ok: false, message: `Não foi possível enviar a imagem: ${error.message}` };
   const { data } = supabase.storage.from('events').getPublicUrl(path);
-  return data.publicUrl;
+  return { ok: true, url: data.publicUrl };
 }
 
 export async function publishEventAction(id: string, publish: boolean): Promise<void> {

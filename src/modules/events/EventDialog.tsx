@@ -270,7 +270,9 @@ export function EventDialog({ event, open, onOpenChange }: Props) {
         const fd = new FormData();
         fd.append('file', imageFile);
         fd.append('orgId', activeOrg.id);
-        coverImageUrl = await uploadEventImageAction(fd);
+        const up = await uploadEventImageAction(fd);
+          if (!up.ok) throw new Error(up.message);
+          coverImageUrl = up.url;
       } catch {
         toast.error('Erro ao carregar imagem');
         return;
