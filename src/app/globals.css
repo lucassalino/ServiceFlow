@@ -1694,3 +1694,43 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
   .sch-head-title { font-size: 1.6rem; }
   .sch-head-add { width: 100%; justify-content: center; min-height: 2.75rem; }
 }
+
+/* ── Equipa do ministério no evento (MinistryTeamCard) ─────────────────── */
+.mtc-card { background: var(--wis-surface); border: 1px solid var(--wis-border-strong); border-radius: 1rem; padding: 1.25rem 1.25rem 0.5rem; min-width: 0; }
+.mtc-head { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 0.875rem; }
+.mtc-dot { width: 0.65rem; height: 0.65rem; border-radius: 9999px; flex-shrink: 0; }
+.mtc-title { font-size: 1.05rem; font-weight: 700; color: var(--wis-text); letter-spacing: -0.01em; }
+.mtc-sub { font-size: 0.8rem; color: var(--wis-text-3); margin-top: 0.1rem; }
+.mtc-add { width: 2.4rem; height: 2.4rem; border-radius: 0.75rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--wis-surface-3); border: 1px solid var(--wis-border-strong); color: var(--wis-text); cursor: pointer; transition: background 0.12s; }
+.mtc-add:hover { background: var(--wis-surface-4); }
+.mtc-empty { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.75rem; padding: 1.1rem; border-radius: 0.75rem; border: 1px dashed var(--wis-border-strong); background: transparent; color: var(--wis-text-3); font-size: 0.85rem; cursor: pointer; }
+.mtc-empty:hover { color: var(--wis-text); border-color: var(--wis-text-4); }
+.mtc-list { list-style: none; margin: 0; padding: 0; }
+.mtc-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0; border-top: 1px solid var(--wis-border); }
+.mtc-name { font-size: 0.92rem; font-weight: 600; color: var(--wis-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mtc-warn { display: flex; flex-wrap: wrap; gap: 0.15rem 0.6rem; font-size: 0.72rem; margin-top: 0.15rem; }
+.mtc-warn > span { display: inline-flex; align-items: center; gap: 0.25rem; }
+.mtc-warn svg { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
+.mtc-select { display: inline-flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 10rem; max-width: 40vw; height: 2.4rem; padding: 0 0.75rem 0 0.9rem; border-radius: 0.75rem; border: 1px solid var(--wis-border-strong); background: var(--wis-canvas); color: var(--wis-text); font-size: 0.85rem; cursor: pointer; flex-shrink: 0; }
+.mtc-select > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mtc-select[data-empty] { color: var(--wis-text-3); }
+.mtc-select:disabled { cursor: default; color: var(--wis-text-4); }
+.mtc-select[data-state="open"] { border-color: var(--wis-blue); }
+.mtc-option { width: 100%; display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.65rem; border-radius: 0.5rem; font-size: 0.85rem; color: var(--wis-text-2); background: transparent; border: 0; cursor: pointer; text-align: left; }
+.mtc-option:hover { background: var(--wis-surface-3); color: var(--wis-text); }
+.mtc-option[data-on] { color: var(--wis-text); font-weight: 600; }
+.mtc-remove { width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: transparent; border: 0; color: var(--wis-text-3); cursor: pointer; }
+.mtc-remove:hover { background: var(--wis-danger-bg); color: var(--wis-danger); }
+.mtc-search { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.75rem; height: 2.5rem; border-radius: 0.75rem; border: 1px solid var(--wis-border-strong); background: var(--wis-canvas); color: var(--wis-text-3); }
+.mtc-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--wis-text); font-size: 16px; }
+.mtc-picker { display: flex; flex-direction: column; gap: 0.15rem; max-height: 55dvh; overflow-y: auto; margin: 0 -0.5rem; }
+.mtc-pick { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.5rem; border-radius: 0.75rem; cursor: pointer; }
+.mtc-pick:hover { background: var(--wis-surface-2); }
+.mtc-pick[data-on] { background: var(--wis-surface-2); }
+@media (max-width: 640px) {
+  .mtc-card { padding: 1rem 1rem 0.25rem; }
+  .mtc-row { flex-wrap: wrap; gap: 0.6rem; }
+  .mtc-row > div:nth-child(2) { flex: 1 1 calc(100% - 3.5rem); }
+  /* Função e remover passam para uma linha própria, alinhadas à direita do nome */
+  .mtc-select { flex: 1; width: auto; max-width: none; margin-left: 3.35rem; }
+}

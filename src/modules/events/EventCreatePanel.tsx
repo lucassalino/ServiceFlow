@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import {
   ArrowLeft, ArrowRight, ImagePlus, X, ZoomIn, Search,
   Check, Users, LayoutGrid, ListMusic,
-  CalendarDays, Music2, Clock, Plus, CalendarOff, FileUp, AlertTriangle, Shuffle,
+  CalendarDays, Music2, Clock, Plus, FileUp, Shuffle,
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useOrgStore } from '@/stores/orgStore';
@@ -24,7 +24,8 @@ import { compressImage } from '@/lib/image-compress';
 import { setupEventScheduleAction, setupEventSetlistAction, setupEventTimelineAction } from '@/actions/schedule';
 import { pickRandomSetlistAction } from '@/actions/songs';
 import { unwrapLockGuarded } from '@/lib/downgrade-lock';
-import { resolveFunction, SONG_KEYS } from '@/lib/constants';
+import { MinistryTeamCard } from './MinistryTeamCard';
+import { SONG_KEYS } from '@/lib/constants';
 import { findConflictingUnavailability, describeUnavailability } from '@/lib/availability';
 import { fetchMinistryMembersAction } from '@/actions/members';
 import type { Ministry, Song } from '@/types/models';
@@ -32,9 +33,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { getInitials } from '@/lib/utils';
 import { SongCsvImportDialog } from '@/modules/songs/SongCsvImportDialog';
 import type { ImportedSong } from '@/actions/setlist-import';
 import { reportError } from '@/stores/errorDialogStore';
@@ -327,9 +326,6 @@ export function EventCreatePanel({ onBack }: Props) {
     return (membersByMinistry[ministryId] ?? []).some((m) => m.userId === userId);
   }
 
-  function getMemberFunctions(ministryId: string, userId: string) {
-    return (membersByMinistry[ministryId] ?? []).find((m) => m.userId === userId)?.functions ?? [];
-  }
 
   // Nomes dos outros ministérios (deste evento) onde a pessoa já está selecionada.
   function otherMinistriesFor(currentMinistryId: string, userId: string): string[] {
@@ -500,7 +496,7 @@ export function EventCreatePanel({ onBack }: Props) {
         .ep-content input[type="date"],
         .ep-content input[type="time"] { width: 100%; min-width: 0; max-width: 100%; font-size: 1rem; }
         .ep-ministry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-        .ep-member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+        .ep-member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 1rem; align-items: start; }
         .ep-setlist-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
         .ep-setlist-grid > * { min-width: 0; }
         @media (max-width: 767px) {
@@ -743,87 +739,24 @@ export function EventCreatePanel({ onBack }: Props) {
                     {selectedMinistryIds.map((ministryId) => {
                       const ministry = (ministries as unknown as Ministry[]).find((m) => m.id === ministryId);
                       if (!ministry) return null;
-                      const selectedIds = membersByMinistry[ministryId] ?? [];
-                      const roster = ministryRoster[ministryId] ?? [];
                       return (
-                        <div key={ministryId} style={card}>
-                          <div style={{
-                            display: 'flex', alignItems: 'center', gap: '0.75rem',
-                            padding: '0.75rem 1rem', background: 'var(--wis-surface-2)',
-                            borderBottom: '1px solid var(--wis-border)',
-                          }}>
-                            <div style={{
-                              width: '1.625rem', height: '1.625rem', borderRadius: '0.4rem',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center',
-                              background: `${ministry.color ?? 'var(--wis-blue)'}18`,
-                              fontSize: '0.65rem', fontWeight: 800, color: ministry.color ?? 'var(--wis-blue)',
-                            }}>
-                              {ministry.name.charAt(0).toUpperCase()}
-                            </div>
-                            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--wis-text)', flex: 1 }}>{ministry.name}</span>
-                            {selectedIds.length > 0 && (
-                              <span style={{ fontSize: '0.65rem', fontWeight: 700, padding: '0.1rem 0.45rem', borderRadius: '9999px', background: 'var(--wis-surface-4)', color: 'var(--wis-text)' }}>
-                                {selectedIds.length}
-                              </span>
-                            )}
-                          </div>
-                          {roster.length === 0 ? (
-                            <p style={{ fontSize: '0.8rem', color: 'var(--wis-text-3)', padding: '0.75rem 1rem' }}>
-                              Nenhum membro neste ministério. Adiciona pessoas ao ministério primeiro.
-                            </p>
-                          ) : (
-                            roster.map((rm) => {
-                              const name = rm.name;
-                              const checked = isMemberSelected(ministryId, rm.userId);
-                              const fns = getMemberFunctions(ministryId, rm.userId);
-                              const personFunctions = rm.functions.map(resolveFunction);
-                              const conflict = watchedDate
-                                ? findConflictingUnavailability(unavailabilityByUser?.[rm.userId], watchedDate, watchedTime)
-                                : null;
-                              const otherMinistries = checked ? otherMinistriesFor(ministryId, rm.userId) : [];
-                              return (
-                                <div key={rm.userId} style={{ borderBottom: '1px solid var(--wis-border)' }}>
-                                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.625rem 1rem', cursor: 'pointer', background: checked ? 'var(--wis-surface-2)' : 'transparent', transition: 'background 0.1s' }}>
-                                    <Checkbox checked={checked} onCheckedChange={() => toggleMember(ministryId, rm.userId)} />
-                                    <Avatar className="h-6 w-6 flex-shrink-0">
-                                      <AvatarFallback style={{ fontSize: '0.6rem', background: 'var(--wis-surface-4)', color: 'var(--wis-text)' }}>{getInitials(name)}</AvatarFallback>
-                                    </Avatar>
-                                    <span style={{ flex: 1, fontSize: '0.82rem', color: 'var(--wis-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
-                                    {otherMinistries.length > 0 && (
-                                      <span title={`Também escalado em: ${otherMinistries.join(', ')}`} style={{ display: 'inline-flex', flexShrink: 0 }}>
-                                        <AlertTriangle style={{ width: '0.75rem', height: '0.75rem', color: 'var(--wis-warning)' }} />
-                                      </span>
-                                    )}
-                                    {conflict && (
-                                      <span title={describeUnavailability(conflict)} style={{ display: 'inline-flex', flexShrink: 0 }}>
-                                        <CalendarOff style={{ width: '0.75rem', height: '0.75rem', color: 'var(--wis-danger)' }} />
-                                      </span>
-                                    )}
-                                    {checked && fns.length > 0 && (
-                                      <span style={{ fontSize: '0.7rem', color: 'var(--wis-text-3)', flexShrink: 0 }}>{fns.length} fn</span>
-                                    )}
-                                  </label>
-                                  {checked && (
-                                    <div style={{ margin: '0 1rem 0.625rem', padding: '0.625rem', background: 'var(--wis-surface-2)', borderRadius: '0.5rem' }}>
-                                      {personFunctions.length === 0 ? (
-                                        <p style={{ fontSize: '0.75rem', color: 'var(--wis-text-3)' }}>Esta pessoa não tem funções neste ministério.</p>
-                                      ) : (
-                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.25rem' }}>
-                                          {personFunctions.map((f) => (
-                                            <label key={f.key} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.35rem 0.5rem', borderRadius: '0.375rem', cursor: 'pointer', fontSize: '0.78rem', color: 'var(--wis-text-2)' }}>
-                                              <Checkbox checked={fns.includes(f.key)} onCheckedChange={() => toggleMemberFunction(ministryId, rm.userId, f.key)} />
-                                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.emoji} {f.label}</span>
-                                            </label>
-                                          ))}
-                                        </div>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })
-                          )}
-                        </div>
+                        <MinistryTeamCard
+                          key={ministryId}
+                          ministry={ministry}
+                          roster={ministryRoster[ministryId] ?? []}
+                          selected={membersByMinistry[ministryId] ?? []}
+                          onToggleMember={(userId) => toggleMember(ministryId, userId)}
+                          onToggleFunction={(userId, fn) => toggleMemberFunction(ministryId, userId, fn)}
+                          warningsFor={(userId) => {
+                            const conflict = watchedDate
+                              ? findConflictingUnavailability(unavailabilityByUser?.[userId], watchedDate, watchedTime)
+                              : null;
+                            return {
+                              otherMinistries: isMemberSelected(ministryId, userId) ? otherMinistriesFor(ministryId, userId) : [],
+                              unavailable: conflict ? describeUnavailability(conflict) : null,
+                            };
+                          }}
+                        />
                       );
                     })}
                   </div>
