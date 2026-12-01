@@ -34,7 +34,7 @@ type EmailValues = z.infer<typeof emailSchema>;
 
 const resetSchema = z.object({
   code: z.string().min(6, 'Código demasiado curto').max(10, 'Código demasiado longo'),
-  password: z.string().min(6, 'A password deve ter pelo menos 6 caracteres'),
+  password: z.string().min(8, 'A password deve ter pelo menos 8 caracteres'),
   confirm: z.string(),
 }).refine((v) => v.password === v.confirm, { message: 'As passwords não coincidem', path: ['confirm'] });
 type ResetValues = z.infer<typeof resetSchema>;

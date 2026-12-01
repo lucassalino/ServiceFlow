@@ -17,8 +17,8 @@ const registerSchema = z
   .object({
     full_name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
     email: z.string().email('Email inválido'),
-    password: z.string().min(6, 'Password deve ter pelo menos 6 caracteres'),
-    confirmPassword: z.string().min(6, 'Confirma a password'),
+    password: z.string().min(8, 'Password deve ter pelo menos 8 caracteres'),
+    confirmPassword: z.string().min(1, 'Confirma a password'),
     acceptTerms: z.boolean().refine((v) => v === true, {
       message: 'Tens de aceitar os Termos e a Política de Privacidade',
     }),

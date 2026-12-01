@@ -53,6 +53,15 @@ export async function createInviteAction(
 
   const { admin } = await requireOrgAdmin(orgId);
 
+  // Trava de abuso: cada convite envia um email (via Supabase/Resend).
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { count: recentInvites } = await admin
+    .from('organization_invites').select('id', { count: 'exact', head: true })
+    .eq('org_id', orgId).gte('created_at', since);
+  if ((recentInvites ?? 0) >= 20) {
+    throw new Error('Limite de 20 convites por dia atingido. Tenta novamente amanhã.');
+  }
+
   // Limite de pessoas do plano (membros ativos + convites pendentes).
   const peopleLimit = await canAddResource(orgId, 'people');
   if (!peopleLimit.allowed) {

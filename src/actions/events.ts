@@ -112,14 +112,19 @@ export async function uploadEventImageAction(formData: FormData): Promise<string
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) throw new Error('Sessão expirada');
-  const file = formData.get('file') as File;
-  const orgId = formData.get('orgId') as string;
-  const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
+  const file = formData.get('file');
+  const orgId = String(formData.get('orgId') ?? '');
+  if (!(file instanceof File)) throw new Error('Ficheiro inválido');
+  if (!/^[0-9a-f-]{36}$/.test(orgId)) throw new Error('Organização inválida');
+  const EXT_BY_TYPE: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  const ext = EXT_BY_TYPE[file.type];
+  if (!ext) throw new Error('Formato não suportado — usa JPG, PNG ou WebP');
+  if (file.size > 5 * 1024 * 1024) throw new Error('Imagem demasiado grande (máximo 5 MB)');
   const path = `${orgId}/${crypto.randomUUID()}.${ext}`;
   const buffer = new Uint8Array(await file.arrayBuffer());
   const { error } = await supabase.storage.from('events').upload(path, buffer, {
     contentType: file.type,
-    upsert: true,
+    upsert: false,
   });
   if (error) throw new Error(error.message);
   const { data } = supabase.storage.from('events').getPublicUrl(path);

@@ -15,7 +15,7 @@ export default function SetPasswordPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (password.length < 6) { toast.error('A password deve ter pelo menos 6 caracteres'); return; }
+    if (password.length < 8) { toast.error('A password deve ter pelo menos 8 caracteres'); return; }
     if (password !== confirm) { toast.error('As passwords não coincidem'); return; }
     setLoading(true);
     try {
