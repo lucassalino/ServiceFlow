@@ -1,5 +1,6 @@
 'use client';
 
+import { DateField } from '@/components/ui/date-time-field';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -36,6 +37,7 @@ import { CalendarSyncSection } from './CalendarSyncSection';
 import { PlanSection } from './PlanSection';
 import { FeatureVisibilitySection } from './FeatureVisibilitySection';
 import { DowngradeLockScreen } from './DowngradeLockScreen';
+import { reportError } from '@/stores/errorDialogStore';
 
 const profileSchema = z.object({
   full_name: z.string().min(1, 'Nome obrigatório'),
@@ -172,7 +174,7 @@ export function SettingsClient({ orgId }: Props) {
       if (activeMembership) setActiveOrg({ ...activeOrg, logo_url: logoUrl }, activeMembership);
       toast.success('Logótipo atualizado');
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao carregar logótipo');
+      reportError(err, 'Erro ao carregar logótipo');
     } finally {
       setOrgLogoUploading(false);
     }
@@ -215,7 +217,7 @@ export function SettingsClient({ orgId }: Props) {
       });
       toast.success('Foto de perfil atualizada');
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao atualizar foto');
+      reportError(err, 'Erro ao atualizar foto');
     } finally {
       URL.revokeObjectURL(preview);
       setAvatarPreview(null);
@@ -237,7 +239,7 @@ export function SettingsClient({ orgId }: Props) {
       });
       toast.success('Perfil atualizado');
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao atualizar perfil');
+      reportError(err, 'Erro ao atualizar perfil');
     }
   }
 
@@ -273,7 +275,7 @@ export function SettingsClient({ orgId }: Props) {
       document.cookie = 'sf_last_org=; path=/; max-age=0';
       window.location.href = '/';
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao saír da organização');
+      reportError(err, 'Erro ao saír da organização');
       setLeaveOrgOpen(false);
     }
   }
@@ -291,7 +293,7 @@ export function SettingsClient({ orgId }: Props) {
       setTransferOpen(false);
       setTransferTargetId('');
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao transferir administração');
+      reportError(err, 'Erro ao transferir administração');
     }
   }
 
@@ -308,7 +310,7 @@ export function SettingsClient({ orgId }: Props) {
       document.cookie = 'sf_last_org=; path=/; max-age=0';
       window.location.href = '/';
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao eliminar a organização');
+      reportError(err, 'Erro ao eliminar a organização');
       setDeleteOrgOpen(false);
     }
   }
@@ -319,7 +321,7 @@ export function SettingsClient({ orgId }: Props) {
       toast.success('Conta eliminada');
       router.push('/login');
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao eliminar conta');
+      reportError(err, 'Erro ao eliminar conta');
       setDeleteAccountOpen(false);
     }
   }
@@ -484,7 +486,7 @@ export function SettingsClient({ orgId }: Props) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="birthday">Data de aniversário</Label>
-              <Input id="birthday" type="date" {...profileForm.register('birthday')} />
+              <DateField id="birthday" pastYears={100} clearable placeholder="Escolhe a data de nascimento" value={profileForm.watch('birthday') ?? ''} onChange={(v) => profileForm.setValue('birthday', v, { shouldDirty: true, shouldValidate: true })} />
               <p style={{ fontSize: '0.72rem', color: 'var(--wis-text-3)' }}>
                 Aparece nos aniversariantes do mês no painel da organização.
               </p>
@@ -729,7 +731,7 @@ export function SettingsClient({ orgId }: Props) {
               display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
               padding: '0.5rem 1rem', fontSize: '0.85rem', fontWeight: 600,
               background: 'var(--wis-danger-bg)', color: 'var(--wis-danger)',
-              border: '1px solid #f5c9cb', borderRadius: '0.5rem', cursor: 'pointer',
+              border: '1px solid var(--wis-danger-border)', borderRadius: '0.5rem', cursor: 'pointer',
               transition: 'background 0.15s, border-color 0.15s',
             }}
             onMouseEnter={(e) => {
@@ -761,7 +763,7 @@ export function SettingsClient({ orgId }: Props) {
               display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
               padding: '0.5rem 1.125rem', fontSize: '0.85rem', fontWeight: 600,
               background: 'var(--wis-danger-bg)', color: 'var(--wis-danger)',
-              border: '1px solid #f5c9cb', borderRadius: '0.5rem', cursor: 'pointer',
+              border: '1px solid var(--wis-danger-border)', borderRadius: '0.5rem', cursor: 'pointer',
               transition: 'background 0.15s',
             }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--wis-danger-bg)'; }}

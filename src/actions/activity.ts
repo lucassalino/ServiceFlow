@@ -10,6 +10,8 @@ import type { EventActivityLogEntry } from '@/types/models';
  */
 export async function fetchEventActivityAction(eventId: string): Promise<EventActivityLogEntry[]> {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Sessão expirada');
   // `event_activity_log` é da migração 042, ainda não presente nos tipos
   // gerados do Supabase — cast local, ver AGENTS.md.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

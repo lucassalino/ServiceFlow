@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DatePicker, DateRangePicker } from '@/components/ui/date-picker';
 import { useHasFeature } from '@/components/FeatureGate';
+import { reportError } from '@/stores/errorDialogStore';
 
 const PERIOD_OPTIONS: { value: UnavailabilityPeriod | 'all'; label: string }[] = [
   { value: 'all', label: 'O dia todo' },
@@ -79,7 +80,7 @@ export function UnavailabilitySection() {
       setStartDate(''); setEndDate(''); setRecurringDate(null); setReason(''); setNth(null);
       toast.success('Indisponibilidade adicionada');
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao adicionar');
+      reportError(e, 'Erro ao adicionar');
     }
   }
 
@@ -87,7 +88,7 @@ export function UnavailabilitySection() {
     try {
       await removeUnavailability.mutateAsync(id);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao remover');
+      reportError(e, 'Erro ao remover');
     }
   }
 

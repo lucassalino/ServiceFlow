@@ -11,6 +11,7 @@ import {
 import { copyToClipboard, formatDate } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { FeatureGate } from '@/components/FeatureGate';
+import { reportError } from '@/stores/errorDialogStore';
 
 /**
  * Subscrição do calendário pessoal.
@@ -33,7 +34,7 @@ export function CalendarSyncSection({ orgId }: { orgId: string }) {
   const create = useMutation({
     mutationFn: () => createCalendarFeedAction(orgId),
     onSuccess: () => { invalidate(); toast.success('Link criado'); },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : 'Erro'),
+    onError: (e: unknown) => reportError(e, 'Erro'),
   });
 
   const regenerate = useMutation({
@@ -42,13 +43,13 @@ export function CalendarSyncSection({ orgId }: { orgId: string }) {
       invalidate(); setConfirmRegen(false);
       toast.success('Link novo gerado. O anterior deixou de funcionar.');
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : 'Erro'),
+    onError: (e: unknown) => reportError(e, 'Erro'),
   });
 
   const remove = useMutation({
     mutationFn: () => deleteCalendarFeedAction(orgId),
     onSuccess: () => { invalidate(); toast.success('Sincronização desativada'); },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : 'Erro'),
+    onError: (e: unknown) => reportError(e, 'Erro'),
   });
 
   async function handleCopy() {
@@ -112,7 +113,7 @@ export function CalendarSyncSection({ orgId }: { orgId: string }) {
           {/* Aviso de privacidade — consentimento informado */}
           <div style={{
             display: 'flex', gap: '0.625rem', padding: '0.75rem 0.875rem', borderRadius: '0.625rem',
-            background: 'var(--wis-warning-bg)', border: '1px solid #f3ddb6',
+            background: 'var(--wis-warning-bg)', border: '1px solid var(--wis-warning-border)',
           }}>
             <ShieldAlert style={{ width: '0.9rem', height: '0.9rem', color: 'var(--wis-warning)', flexShrink: 0, marginTop: '0.1rem' }} />
             <p style={{ fontSize: '0.75rem', color: 'var(--wis-text-2)', margin: 0, lineHeight: 1.6 }}>

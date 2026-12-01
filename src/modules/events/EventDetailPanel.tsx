@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Calendar, Clock, MapPin, Check, X, Minus, Music2, Youtube, ExternalLink, Users, ListMusic, Timer, Printer, CalendarPlus, GripVertical, ChevronDown, ClipboardList, FileText, History } from 'lucide-react';
-import { toast } from 'sonner';
+import { ArrowLeft, Calendar, Clock, MapPin, Check, X, Minus, Music2, Youtube, ExternalLink, Users, ListMusic, Timer, Printer, CalendarPlus, GripVertical, ChevronDown, ClipboardList, FileText, History, Pencil } from 'lucide-react';
 import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -32,6 +31,7 @@ import { useLiturgies } from '@/hooks/useLiturgies';
 import { SongInfoDialog } from '@/modules/songs/SongInfoDialog';
 import { ConfirmAttendanceDialog } from '@/components/ConfirmAttendanceDialog';
 import { NotifyScheduleButton } from './NotifyScheduleButton';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props {
   event: Event;
@@ -74,7 +74,7 @@ export function EventDetailPanel({ event, onBack, isAdmin, canManage = isAdmin, 
       <div className="panel-pad">
 
         {/* ── Top bar ────────────────────────────────── */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.75rem' }}>
+        <div className="ev-topbar">
           <button
             onClick={onBack}
             style={{
@@ -91,7 +91,7 @@ export function EventDetailPanel({ event, onBack, isAdmin, canManage = isAdmin, 
           </button>
 
           {canManage && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <div className="ev-actions">
               {activeOrg?.id && <ExportMenu orgId={activeOrg.id} eventId={event.id} />}
               <NotifyScheduleButton event={event} orgName={activeOrg?.name ?? 'a tua igreja'} />
               <button onClick={onEdit} style={{
@@ -107,6 +107,7 @@ export function EventDetailPanel({ event, onBack, isAdmin, canManage = isAdmin, 
                 onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--wis-surface-4)')}
                 onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--wis-surface-3)')}
               >
+                <Pencil style={{ width: '0.875rem', height: '0.875rem' }} />
                 Editar evento
               </button>
             </div>
@@ -401,7 +402,7 @@ function HeroContent({ event }: { event: Event }) {
           borderRadius: '9999px', letterSpacing: '0.1em', textTransform: 'uppercase',
           background: event.is_published ? 'var(--wis-success-bg)' : 'var(--wis-surface-3)',
           color: event.is_published ? 'var(--wis-success)' : 'var(--wis-text-3)',
-          border: `1px solid ${event.is_published ? '#bfe6d3' : 'var(--wis-border-strong)'}`,
+          border: `1px solid ${event.is_published ? 'var(--wis-success-border)' : 'var(--wis-border-strong)'}`,
         }}>
           {event.is_published ? 'Publicado' : 'Rascunho'}
         </span>
@@ -474,7 +475,7 @@ function MinistrySection({
       setAttendanceTarget(null);
       if (confirmed) setSaveDialogOpen(true);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 

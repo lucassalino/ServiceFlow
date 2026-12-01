@@ -6,6 +6,7 @@ import {
   LayoutDashboard, Calendar, Users, Music2, BookOpen,
   Settings, Plus, LogOut, CalendarDays, CalendarOff, ChevronDown, X, KeyRound, Megaphone, QrCode,
   ClipboardList, PanelLeftClose, PanelLeftOpen, TrendingUp,
+  ClipboardCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useOrgStore } from '@/stores/orgStore';
@@ -34,6 +35,7 @@ const NAV_GROUPS: { label: string; items: { href: string; label: string; icon: t
     items: [
       { href: 'members',    label: 'Pessoas',     icon: Users },
       { href: 'ministries', label: 'Ministérios', icon: Music2 },
+      { href: 'schedule',   label: 'Escalas',     icon: ClipboardCheck, roles: ['admin', 'leader'] },
       { href: 'reports',    label: 'Relatórios',  icon: TrendingUp, feature: 'engagement_reports', roles: ['admin', 'leader'] },
     ],
   },

@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useMyParticipation, useSaveMyParticipation } from '@/hooks/useParticipation';
 import { MinistryFunctionSelector, type SelectorMinistry } from '@/components/MinistryFunctionSelector';
 import { Button } from '@/components/ui/button';
+import { reportError } from '@/stores/errorDialogStore';
 
 export function MyFunctionsSection({ orgId }: { orgId: string }) {
   const { data, isLoading } = useMyParticipation(orgId, true);
@@ -43,7 +44,7 @@ export function MyFunctionsSection({ orgId }: { orgId: string }) {
       await save.mutateAsync({ orgId, entries });
       toast.success('Ministérios e funções guardados');
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+      reportError(e, 'Erro ao guardar');
     }
   }
 

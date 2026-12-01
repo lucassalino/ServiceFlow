@@ -1,6 +1,5 @@
 'use client';
 
-import { toast } from 'sonner';
 import { CalendarX2, UserCheck, Check, Minus } from 'lucide-react';
 import { useTodayCheckinOverview } from '@/hooks/useCheckin';
 import { useCheckInSchedule } from '@/hooks/useSchedule';
@@ -9,6 +8,7 @@ import { getInitials, formatTime } from '@/lib/utils';
 // [DESATIVADO por agora — fluxo de QR/câmara. Para reativar, repor a secção abaixo.]
 // import { CheckinQrSection } from './CheckinQrSection';
 import { CheckinSelfCard } from './CheckinSelfCard';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props { orgId: string }
 
@@ -20,7 +20,7 @@ export function CheckinManageView({ orgId }: Props) {
     try {
       await checkInSchedule.mutateAsync({ id: scheduleId, eventMinistryId, checkedIn });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 

@@ -59,7 +59,7 @@ export function ConfirmAttendanceDialog({
               padding: '0.6rem 0.75rem', borderRadius: '9999px',
               fontSize: '0.85rem', fontWeight: 600,
               background: 'transparent', color: 'var(--wis-danger)',
-              border: '1px solid #f5c9cb',
+              border: '1px solid var(--wis-danger-border)',
               cursor: isPending ? 'wait' : 'pointer', opacity: isPending ? 0.6 : 1,
             }}
           >

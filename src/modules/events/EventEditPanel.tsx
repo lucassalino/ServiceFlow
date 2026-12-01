@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { DateField, TimeField } from '@/components/ui/date-time-field';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import {
   ArrowLeft, ImagePlus, X, ZoomIn, Search,
   Check, Users, LayoutGrid, ListMusic,
-  CalendarDays, Music2, Clock, Plus, CalendarOff, FileUp, GripVertical, AlertTriangle, Shuffle,
+  CalendarDays, Music2, Clock, Plus, FileUp, GripVertical, Shuffle,
 } from 'lucide-react';
 import {
   DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors,
@@ -30,7 +31,8 @@ import { uploadEventImageAction } from '@/actions/events';
 import { compressImage } from '@/lib/image-compress';
 import { fetchEventSetupAction, replaceEventSetupAction } from '@/actions/schedule';
 import { unwrapLockGuarded } from '@/lib/downgrade-lock';
-import { resolveFunction, SONG_KEYS } from '@/lib/constants';
+import { MinistryTeamCard } from './MinistryTeamCard';
+import { SONG_KEYS } from '@/lib/constants';
 import { findConflictingUnavailability, describeUnavailability } from '@/lib/availability';
 import { fetchMinistryMembersAction } from '@/actions/members';
 import type { Event, Ministry, Song } from '@/types/models';
@@ -38,11 +40,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { getInitials } from '@/lib/utils';
 import { SongCsvImportDialog } from '@/modules/songs/SongCsvImportDialog';
 import type { ImportedSong } from '@/actions/setlist-import';
+import { reportError } from '@/stores/errorDialogStore';
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 
@@ -67,14 +68,6 @@ const STEPS: { label: string; description: string; icon: React.ReactNode }[] = [
 ];
 
 // ── Shared styles ─────────────────────────────────────────────────────────────
-
-const primaryBtn: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-  padding: '0.55rem 1.375rem', borderRadius: '0.5rem',
-  background: 'var(--wis-blue)', color: '#fff',
-  fontSize: '0.875rem', fontWeight: 700,
-  border: 'none', cursor: 'pointer', transition: 'opacity 0.12s',
-};
 
 const ghostBtn: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
@@ -197,18 +190,21 @@ function SaveBar({ onCancel, onSave, saving }: {
   onCancel: () => void; onSave: () => void; saving: boolean;
 }) {
   return (
-    <div className="ep-savebar" style={{
-      display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '0.75rem',
-      paddingTop: '1.5rem', marginTop: '2rem',
-      borderTop: '1px solid var(--wis-border)',
-    }}>
-      <button type="button" style={{ ...ghostBtn, opacity: saving ? 0.5 : 1 }} onClick={onCancel} disabled={saving}>
-        Cancelar
-      </button>
-      <button type="button" style={{ ...primaryBtn, opacity: saving ? 0.7 : 1 }} onClick={onSave} disabled={saving}>
-        <Check style={{ width: '0.9rem', height: '0.9rem' }} />
-        {saving ? 'A guardar…' : 'Gravar alterações'}
-      </button>
+    <div className="ep-savebar">
+      <div className="ep-dock">
+        <div className="ep-dock-progress">
+          <span className="ep-dock-step">A editar o evento</span>
+        </div>
+        <div className="ep-dock-actions">
+          <button type="button" className="ep-dock-btn ghost" onClick={onCancel} disabled={saving}>
+            Cancelar
+          </button>
+          <button type="button" className="ep-dock-btn primary" onClick={onSave} disabled={saving}>
+            <Check style={{ width: '0.95rem', height: '0.95rem' }} />
+            {saving ? 'A guardar…' : 'Gravar alterações'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -350,9 +346,6 @@ export function EventEditPanel({ event, onBack }: Props) {
     return (membersByMinistry[ministryId] ?? []).some((m) => m.userId === userId);
   }
 
-  function getMemberFunctions(ministryId: string, userId: string) {
-    return (membersByMinistry[ministryId] ?? []).find((m) => m.userId === userId)?.functions ?? [];
-  }
 
   // Nomes dos outros ministérios (deste evento) onde a pessoa já está selecionada.
   function otherMinistriesFor(currentMinistryId: string, userId: string): string[] {
@@ -406,7 +399,7 @@ export function EventEditPanel({ event, onBack }: Props) {
       setSongKeys((k) => ({ ...k, ...keys }));
       toast.success(`${picked.length} música(s) selecionada(s)`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao selecionar músicas');
+      reportError(e, 'Erro ao selecionar músicas');
     } finally {
       setAutoPicking(false);
     }
@@ -485,7 +478,7 @@ export function EventEditPanel({ event, onBack }: Props) {
         toast.success('Evento atualizado com sucesso');
         onBack();
       } catch (e: unknown) {
-        toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+        reportError(e, 'Erro ao guardar');
       } finally {
         setSaving(false);
       }
@@ -507,7 +500,7 @@ export function EventEditPanel({ event, onBack }: Props) {
   return (
     <>
       <style>{`
-        .ep-layout { display: flex; min-height: 100%; max-width: 100%; }
+        .ep-layout { display: flex; height: 100%; max-width: 100%; overflow: hidden; }
         .ep-sidebar { display: flex; }
         .ep-steptabs { display: none; }
         .ep-content { padding: 2.5rem 3rem 4rem; min-width: 0; }
@@ -521,7 +514,7 @@ export function EventEditPanel({ event, onBack }: Props) {
         .ep-content input[type="date"],
         .ep-content input[type="time"] { width: 100%; min-width: 0; max-width: 100%; font-size: 1rem; }
         .ep-ministry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-        .ep-member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+        .ep-member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 1rem; align-items: start; }
         .ep-setlist-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
         .ep-setlist-grid > * { min-width: 0; }
         @media (max-width: 767px) {
@@ -541,7 +534,8 @@ export function EventEditPanel({ event, onBack }: Props) {
         {/* Desktop sidebar */}
         <Sidebar current={step} event={event} onBack={onBack} onStepClick={(n) => setStep(n as 1 | 2 | 3 | 4 | 5)} />
 
-        <div style={{ flex: 1, overflowY: 'auto' }} className="ep-content">
+        <div className="ep-main">
+        <div className="ep-content">
 
           {/* Abas de passos (só mobile) */}
           <div className="ep-steptabs scrollbar-none">
@@ -593,19 +587,19 @@ export function EventEditPanel({ event, onBack }: Props) {
                   <div className="ep-date-grid">
                     <div className="space-y-1.5">
                       <Label>Data <span style={{ color: 'var(--wis-danger)' }}>*</span></Label>
-                      <Input type="date" {...register('date')} />
+                      <DateField value={watch('date') ?? ''} onChange={(v) => setValue('date', v, { shouldValidate: true, shouldDirty: true })} invalid={!!errors.date} />
                       {errors.date && <p style={{ fontSize: '0.75rem', color: 'var(--wis-danger)' }}>{errors.date.message}</p>}
                     </div>
                     <div className="space-y-1.5">
                       <Label>Horário <span style={{ color: 'var(--wis-danger)' }}>*</span></Label>
-                      <Input type="time" {...register('time')} />
+                      <TimeField value={watch('time') ?? ''} onChange={(v) => setValue('time', v, { shouldValidate: true, shouldDirty: true })} invalid={!!errors.time} />
                       {errors.time && <p style={{ fontSize: '0.75rem', color: 'var(--wis-danger)' }}>{errors.time.message}</p>}
                     </div>
                   </div>
 
                   <div className="space-y-1.5">
                     <Label>Hora de chegada da equipa</Label>
-                    <Input type="time" {...register('arrival_time')} />
+                    <TimeField value={watch('arrival_time') ?? ''} onChange={(v) => setValue('arrival_time', v, { shouldValidate: true, shouldDirty: true })} invalid={!!errors.arrival_time} clearable />
                     <p style={{ fontSize: '0.72rem', color: 'var(--wis-text-3)' }}>
                       Opcional — a que horas a equipa deve chegar (ensaio/passagem de som).
                     </p>
@@ -742,74 +736,24 @@ export function EventEditPanel({ event, onBack }: Props) {
                     {selectedMinistryIds.map((ministryId) => {
                       const ministry = (ministries as unknown as Ministry[]).find((m) => m.id === ministryId);
                       if (!ministry) return null;
-                      const selectedIds = membersByMinistry[ministryId] ?? [];
-                      const roster = ministryRoster[ministryId] ?? [];
                       return (
-                        <div key={ministryId} style={card}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.75rem 1rem', background: 'var(--wis-surface-2)', borderBottom: '1px solid var(--wis-border)' }}>
-                            <div style={{ width: '1.625rem', height: '1.625rem', borderRadius: '0.4rem', display: 'flex', alignItems: 'center', justifyContent: 'center', background: `${ministry.color ?? 'var(--wis-blue)'}18`, fontSize: '0.65rem', fontWeight: 800, color: ministry.color ?? 'var(--wis-blue)' }}>
-                              {ministry.name.charAt(0).toUpperCase()}
-                            </div>
-                            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--wis-text)', flex: 1 }}>{ministry.name}</span>
-                            {selectedIds.length > 0 && (
-                              <span style={{ fontSize: '0.65rem', fontWeight: 700, padding: '0.1rem 0.45rem', borderRadius: '9999px', background: 'var(--wis-surface-4)', color: 'var(--wis-text)' }}>{selectedIds.length}</span>
-                            )}
-                          </div>
-                          {roster.length === 0 ? (
-                            <p style={{ fontSize: '0.8rem', color: 'var(--wis-text-3)', padding: '0.75rem 1rem' }}>
-                              Nenhum membro neste ministério. Adiciona pessoas ao ministério primeiro.
-                            </p>
-                          ) : (
-                            roster.map((rm) => {
-                              const name = rm.name;
-                              const checked = isMemberSelected(ministryId, rm.userId);
-                              const fns = getMemberFunctions(ministryId, rm.userId);
-                              const personFunctions = rm.functions.map(resolveFunction);
-                              const conflict = watchedDate
-                                ? findConflictingUnavailability(unavailabilityByUser?.[rm.userId], watchedDate, watchedTime)
-                                : null;
-                              const otherMinistries = checked ? otherMinistriesFor(ministryId, rm.userId) : [];
-                              return (
-                                <div key={rm.userId} style={{ borderBottom: '1px solid var(--wis-border)' }}>
-                                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.625rem 1rem', cursor: 'pointer', background: checked ? 'var(--wis-surface-2)' : 'transparent', transition: 'background 0.1s' }}>
-                                    <Checkbox checked={checked} onCheckedChange={() => toggleMember(ministryId, rm.userId)} />
-                                    <Avatar className="h-6 w-6 flex-shrink-0">
-                                      <AvatarFallback style={{ fontSize: '0.6rem', background: 'var(--wis-surface-4)', color: 'var(--wis-text)' }}>{getInitials(name)}</AvatarFallback>
-                                    </Avatar>
-                                    <span style={{ flex: 1, fontSize: '0.82rem', color: 'var(--wis-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
-                                    {otherMinistries.length > 0 && (
-                                      <span title={`Também escalado em: ${otherMinistries.join(', ')}`} style={{ display: 'inline-flex', flexShrink: 0 }}>
-                                        <AlertTriangle style={{ width: '0.75rem', height: '0.75rem', color: 'var(--wis-warning)' }} />
-                                      </span>
-                                    )}
-                                    {conflict && (
-                                      <span title={describeUnavailability(conflict)} style={{ display: 'inline-flex', flexShrink: 0 }}>
-                                        <CalendarOff style={{ width: '0.75rem', height: '0.75rem', color: 'var(--wis-danger)' }} />
-                                      </span>
-                                    )}
-                                    {checked && fns.length > 0 && <span style={{ fontSize: '0.7rem', color: 'var(--wis-text-3)', flexShrink: 0 }}>{fns.length} fn</span>}
-                                  </label>
-                                  {checked && (
-                                    <div style={{ margin: '0 1rem 0.625rem', padding: '0.625rem', background: 'var(--wis-surface-2)', borderRadius: '0.5rem' }}>
-                                      {personFunctions.length === 0 ? (
-                                        <p style={{ fontSize: '0.75rem', color: 'var(--wis-text-3)' }}>Esta pessoa não tem funções neste ministério.</p>
-                                      ) : (
-                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.25rem' }}>
-                                          {personFunctions.map((f) => (
-                                            <label key={f.key} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.35rem 0.5rem', borderRadius: '0.375rem', cursor: 'pointer', fontSize: '0.78rem', color: 'var(--wis-text-2)' }}>
-                                              <Checkbox checked={fns.includes(f.key)} onCheckedChange={() => toggleMemberFunction(ministryId, rm.userId, f.key)} />
-                                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.emoji} {f.label}</span>
-                                            </label>
-                                          ))}
-                                        </div>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })
-                          )}
-                        </div>
+                        <MinistryTeamCard
+                          key={ministryId}
+                          ministry={ministry}
+                          roster={ministryRoster[ministryId] ?? []}
+                          selected={membersByMinistry[ministryId] ?? []}
+                          onToggleMember={(userId) => toggleMember(ministryId, userId)}
+                          onToggleFunction={(userId, fn) => toggleMemberFunction(ministryId, userId, fn)}
+                          warningsFor={(userId) => {
+                            const conflict = watchedDate
+                              ? findConflictingUnavailability(unavailabilityByUser?.[userId], watchedDate, watchedTime)
+                              : null;
+                            return {
+                              otherMinistries: isMemberSelected(ministryId, userId) ? otherMinistriesFor(ministryId, userId) : [],
+                              unavailable: conflict ? describeUnavailability(conflict) : null,
+                            };
+                          }}
+                        />
                       );
                     })}
                   </div>
@@ -976,7 +920,7 @@ export function EventEditPanel({ event, onBack }: Props) {
               <div className="ep-date-grid" style={{ alignItems: 'end' }}>
                 <div className="space-y-1.5">
                   <Label>Hora</Label>
-                  <Input type="time" value={newTimelineTime} onChange={(e) => setNewTimelineTime(e.target.value)} />
+                  <TimeField value={newTimelineTime} onChange={setNewTimelineTime} />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Momento</Label>
@@ -1025,9 +969,10 @@ export function EventEditPanel({ event, onBack }: Props) {
             </div>
           )}
 
-          {/* Barra de gravação única — grava todas as tabs (desktop) */}
-          <SaveBar onCancel={onBack} onSave={() => doSaveAll()} saving={saving || isPending} />
+        </div>
 
+        {/* Barra de ações — fora da área de scroll, sempre visível */}
+        <SaveBar onCancel={onBack} onSave={() => doSaveAll()} saving={saving || isPending} />
         </div>
       </div>
 

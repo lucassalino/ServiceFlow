@@ -68,6 +68,8 @@ export async function fetchEngagementReportAction(
   ministryId?: string | null,
 ): Promise<EngagementReport> {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Sessão expirada');
   // Os tipos gerados ainda não incluem esta RPC (ver migração 026).
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const rpc = supabase.rpc.bind(supabase) as any;

@@ -1,5 +1,6 @@
 'use client';
 
+import { DateField } from '@/components/ui/date-time-field';
 import { useState } from 'react';
 import { ArrowLeft, Plus, Trash2, GripVertical, Save, ClipboardList } from 'lucide-react';
 import { toast } from 'sonner';
@@ -13,6 +14,7 @@ import { formatDate } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LiturgyMomentDialog } from './LiturgyMomentDialog';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props {
   /** Roteiro a editar, ou null para criar um novo. */
@@ -111,7 +113,7 @@ export function LiturgyEditorPanel({ liturgy, onClose }: Props) {
       }
       onClose();
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar o roteiro');
+      reportError(e, 'Erro ao guardar o roteiro');
     }
   }
 
@@ -165,7 +167,7 @@ export function LiturgyEditorPanel({ liturgy, onClose }: Props) {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="lit-date">Data</Label>
-            <Input id="lit-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <DateField id="lit-date" value={date} onChange={setDate} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="lit-theme">Tema (opcional)</Label>

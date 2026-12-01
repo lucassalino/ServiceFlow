@@ -12,6 +12,7 @@ import type { Song } from '@/types/models';
 import type { SongRankingEntry } from '@/actions/songs';
 import { Input } from '@/components/ui/input';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { reportError } from '@/stores/errorDialogStore';
 
 const PanelLoading = () => (
   <div className="flex items-center justify-center p-16">
@@ -83,7 +84,7 @@ export function SongsClient() {
       toast.success('Música removida');
       setDeleteTarget(null);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 

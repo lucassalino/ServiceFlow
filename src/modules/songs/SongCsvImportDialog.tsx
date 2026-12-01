@@ -12,6 +12,7 @@ import {
 import { importSetlistSongsAction, type ImportedSong } from '@/actions/setlist-import';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props {
   orgId: string;
@@ -55,7 +56,7 @@ export function SongCsvImportDialog({ orgId, open, onOpenChange, onImported, tit
       setMapping(autoMap(parsed.headers));
       setStep('map');
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Não foi possível ler o CSV');
+      reportError(e, 'Não foi possível ler o CSV');
     } finally {
       setParsing(false);
     }
@@ -78,7 +79,7 @@ export function SongCsvImportDialog({ orgId, open, onOpenChange, onImported, tit
       toast.success(`${result.songs.length} música(s) importada(s)${parts.length ? ` — ${parts.join(', ')}` : ''}`);
       handleClose(false);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao importar');
+      reportError(e, 'Erro ao importar');
     } finally {
       setImporting(false);
     }

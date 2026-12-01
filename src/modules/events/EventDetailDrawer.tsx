@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { X, Calendar, Clock, MapPin, Check, Minus, Music2 } from 'lucide-react';
-import { toast } from 'sonner';
 import {
   useEventMinistries,
   useEventSchedules,
@@ -14,6 +13,7 @@ import { formatDate, formatTime, getInitials } from '@/lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useOrgStore } from '@/stores/orgStore';
 import type { Event, EventMinistry, Ministry, EventSchedule, Song } from '@/types/models';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props {
   event: Event | null;
@@ -125,7 +125,7 @@ export function EventDetailDrawer({ event, open, onClose }: Props) {
                     borderRadius: '9999px', letterSpacing: '0.1em', textTransform: 'uppercase',
                     background: event.is_published ? 'var(--wis-success-bg)' : 'var(--wis-surface-3)',
                     color: event.is_published ? 'var(--wis-success)' : 'var(--wis-text-3)',
-                    border: `1px solid ${event.is_published ? '#bfe6d3' : 'var(--wis-border-strong)'}`,
+                    border: `1px solid ${event.is_published ? 'var(--wis-success-border)' : 'var(--wis-border-strong)'}`,
                   }}>
                     {event.is_published ? 'Publicado' : 'Rascunho'}
                   </span>
@@ -248,7 +248,7 @@ function MinistrySection({
         confirmed: next === null ? false : next,
       });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 

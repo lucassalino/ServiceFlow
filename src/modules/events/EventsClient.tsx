@@ -1,4 +1,5 @@
 'use client';
+import { useSearchParams } from 'next/navigation';
 
 import { useState, useMemo, useEffect } from 'react';
 import dynamic from 'next/dynamic';
@@ -14,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { formatTime, eventPeriod } from '@/lib/utils';
+import { reportError } from '@/stores/errorDialogStore';
 
 // Painéis só carregados quando abertos — poupa JS no carregamento inicial da lista.
 const PanelLoading = () => (
@@ -80,13 +82,14 @@ export function EventsClient({ orgId: _orgId }: Props) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('upcoming');
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
+  // Reage também quando já se está em Eventos e se toca noutra notificação.
+  const eventParam = useSearchParams().get('event');
   // Abre automaticamente o evento vindo da Dashboard ou de uma notificação (?event=<id>).
   useEffect(() => {
-    const eventParam = new URLSearchParams(window.location.search).get('event');
     if (!eventParam) return;
     const found = events.find((e) => e.id === eventParam);
     if (found) setDetailEvent(found);
-  }, [events]);
+  }, [events, eventParam]);
 
   // Abre o painel de criação direto, vindo da Dashboard (?create=1) — sem
   // precisar de chegar à lista e clicar em "Novo Evento".
@@ -118,7 +121,7 @@ export function EventsClient({ orgId: _orgId }: Props) {
       toast.success('Evento removido');
       setDeleteTarget(null);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao remover');
+      reportError(err, 'Erro ao remover');
     }
   }
 

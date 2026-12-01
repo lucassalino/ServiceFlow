@@ -20,6 +20,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { reportError } from '@/stores/errorDialogStore';
 
 function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -42,7 +43,7 @@ export function MuralClient() {
       toast.success('Recado removido');
       setDeleteTarget(null);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao remover');
+      reportError(e, 'Erro ao remover');
     }
   }
 
@@ -90,7 +91,7 @@ export function MuralClient() {
             {announcements.map((a) => (
               <div key={a.id} style={{
                 background: 'var(--wis-surface)',
-                border: a.pinned ? '1px solid #f3ddb6' : '1px solid var(--wis-border)',
+                border: a.pinned ? '1px solid var(--wis-warning-border)' : '1px solid var(--wis-border)',
                 borderRadius: '0.875rem', padding: '1.25rem 1.375rem',
               }}>
                 <div className="flex items-start justify-between gap-3">
@@ -101,7 +102,7 @@ export function MuralClient() {
                         fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.04em',
                         padding: '0.15rem 0.5rem', borderRadius: '9999px',
                         background: 'var(--wis-warning-bg)', color: 'var(--wis-warning)',
-                        border: '1px solid #f3ddb6',
+                        border: '1px solid var(--wis-warning-border)',
                       }}>
                         <Pin className="h-2.5 w-2.5" />
                         FIXADO
@@ -215,7 +216,7 @@ function AnnouncementFormDialog({
       }
       onOpenChange(false);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+      reportError(e, 'Erro ao guardar');
     }
   }
 

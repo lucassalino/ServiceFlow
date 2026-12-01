@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
   Plus, X, Check, Users, ChevronDown, ChevronRight,
-  Pencil, CalendarDays, ArrowLeft, Clock, MapPin, Minus, CalendarOff, AlertTriangle, UserCheck,
+  Pencil, CalendarDays, ArrowLeft, Clock, MapPin, Minus, CalendarOff, AlertTriangle, UserCheck, UserPlus,
 } from 'lucide-react';
 import { useEvents } from '@/hooks/useEvents';
 import { useOrgStore } from '@/stores/orgStore';
@@ -40,7 +41,7 @@ import type { Ministry, EventMinistry, EventSchedule, MinistryMember } from '@/t
 
 interface Props { orgId: string }
 
-import { EventActivityTab } from '@/modules/events/EventDetailPanel';
+import { reportError } from '@/stores/errorDialogStore';
 
 // ── Shared dark badge ────────────────────────────────────────────────────────
 
@@ -77,7 +78,7 @@ function AddMinistryDialog({
       toast.success('Ministério adicionado');
       onOpenChange(false);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao adicionar');
+      reportError(e, 'Erro ao adicionar');
     }
   }
 
@@ -93,11 +94,11 @@ function AddMinistryDialog({
           ) : (
             <div className="space-y-1 pr-3">
               {available.map((m) => (
-                <button key={m.id} onClick={() => handleAdd(m.id)}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors text-left">
-                  <span className="text-xl">{m.icon}</span>
+                <button key={m.id} onClick={() => handleAdd(m.id)} disabled={addMinistry.isPending}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-accent transition-colors text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <span className="h-2.5 w-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: m.color }} />
                   <span className="font-medium">{m.name}</span>
-                  <span className="ml-auto w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: m.color }} />
+                  <Plus className="ml-auto h-4 w-4 text-muted-foreground" />
                 </button>
               ))}
             </div>
@@ -184,7 +185,7 @@ function PersonDialog({
         setSelectedFunctions([]);
         onOpenChange(false);
       } catch (e: unknown) {
-        toast.error(e instanceof Error ? e.message : 'Erro ao adicionar');
+        reportError(e, 'Erro ao adicionar');
       }
     } else {
       if (!editTarget) return;
@@ -193,7 +194,7 @@ function PersonDialog({
         toast.success('Escala actualizada');
         onOpenChange(false);
       } catch (e: unknown) {
-        toast.error(e instanceof Error ? e.message : 'Erro ao actualizar');
+        reportError(e, 'Erro ao actualizar');
       }
     }
   }
@@ -254,7 +255,7 @@ function PersonDialog({
           )}
           {selectedUserId && conflictMinistries(selectedUserId).length > 0 && (
             <div className="flex items-start gap-2 rounded-md p-2.5 text-xs"
-              style={{ background: 'var(--wis-warning-bg)', border: '1px solid #f3ddb6', color: 'var(--wis-warning)' }}>
+              style={{ background: 'var(--wis-warning-bg)', border: '1px solid var(--wis-warning-border)', color: 'var(--wis-warning)' }}>
               <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
               <span>Esta pessoa já está escalada em <strong>{conflictMinistries(selectedUserId).join(', ')}</strong> neste mesmo evento.</span>
             </div>
@@ -327,7 +328,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
     try {
       await checkInSchedule.mutateAsync({ id: schedule.id, eventMinistryId: em.id, checkedIn });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 
@@ -337,7 +338,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
       toast.success('Ministério removido');
       setConfirmRemoveOpen(false);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 
@@ -346,7 +347,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
       await removePerson.mutateAsync({ id: schedule.id, eventMinistryId: em.id });
       toast.success('Pessoa removida');
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 
@@ -356,7 +357,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
       await confirmSchedule.mutateAsync({ id: schedule.id, eventMinistryId: em.id, confirmed });
       setAttendanceTarget(null);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro');
+      reportError(e, 'Erro');
     }
   }
 
@@ -364,7 +365,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
   const color = em.ministry.color;
 
   return (
-    <div style={{ borderTop: '1px solid var(--wis-border)' }}>
+    <div className="sch-ministry" style={{ borderTop: '1px solid var(--wis-border)' }}>
       {/* Header do ministério — risca de cor + nome, sem moldura */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: '0.6rem',
@@ -395,6 +396,16 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
         {/* Actions — admin only */}
         {isAdmin && (
           <button
+            onClick={() => setAddPersonOpen(true)}
+            className="dark-icon-btn"
+            title="Adicionar pessoa"
+            aria-label={`Adicionar pessoa a ${em.ministry.name}`}
+          >
+            <UserPlus style={{ width: '0.875rem', height: '0.875rem' }} />
+          </button>
+        )}
+        {isAdmin && (
+          <button
             onClick={() => setConfirmRemoveOpen(true)}
             className="dark-icon-btn danger"
             title="Remover ministério"
@@ -418,6 +429,12 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
           ) : schedules.length === 0 ? (
             <div style={{ padding: '0.5rem 0 0.9rem 0.9rem', fontSize: '0.875rem', color: 'var(--wis-text-3)' }}>
               Nenhuma pessoa escalada.
+              {isAdmin && (
+                <button onClick={() => setAddPersonOpen(true)}
+                  style={{ marginLeft: '0.5rem', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--wis-blue)', fontWeight: 600, fontSize: '0.85rem' }}>
+                  Adicionar pessoa
+                </button>
+              )}
             </div>
           ) : (
             schedules.map((schedule, idx) => {
@@ -426,7 +443,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
               const conflict = findConflictingUnavailability(unavailabilityByUser?.[schedule.user_id], eventDate, eventTime);
               const otherMinistries = scheduleConflicts(schedule.user_id);
               return (
-                <div key={schedule.id} style={{
+                <div key={schedule.id} className="sch-person" style={{
                   display: 'flex', alignItems: 'center', gap: '0.75rem',
                   padding: '0.65rem 0.5rem 0.65rem 0.9rem',
                   borderRadius: 'var(--wis-radius-sm)',
@@ -584,11 +601,20 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-export function ScheduleClient({ orgId: _orgId }: Props) {
+export function ScheduleClient({ orgId }: Props) {
   const { data: events = [], isLoading: eventsLoading } = useEvents();
   const { activeMembership } = useOrgStore();
   // Admins e líderes gerem escalas (criar/editar). RLS permite ambos.
   const isAdmin = activeMembership?.role === 'admin' || activeMembership?.role === 'leader';
+  const router = useRouter();
+
+  // A tela de Escalas é só de admin/líder. Um membro que chegue por um link
+  // antigo (ex.: notificação) vai para o evento correspondente.
+  useEffect(() => {
+    if (!activeMembership || isAdmin) return;
+    const event = new URLSearchParams(window.location.search).get('event');
+    router.replace(`/${orgId}/events${event ? `?event=${encodeURIComponent(event)}` : ''}`);
+  }, [activeMembership, isAdmin, orgId, router]);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [addMinistryOpen, setAddMinistryOpen] = useState(false);
   const [mobileShowDetail, setMobileShowDetail] = useState(false);
@@ -623,32 +649,28 @@ export function ScheduleClient({ orgId: _orgId }: Props) {
   const existingMinistryIds = eventMinistries.map((em) => em.ministry_id);
 
   return (
-    <div style={{
-      display: 'flex', height: '100%', minHeight: 0, overflow: 'hidden',
-      position: 'relative', background: 'var(--wis-canvas)', color: 'var(--wis-text)',
-    }}>
-      {/* Spotlight */}
-      <div style={{
-        position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0,
-        backgroundImage: `
-          radial-gradient(ellipse 65% 55% at 80% -5%, rgba(210,210,235,0.10) 0%, transparent 65%),
-          radial-gradient(ellipse 35% 40% at 78% -2%, var(--wis-surface-3) 0%, transparent 50%)
-        `,
-      }} />
+    <div className="dash-purple-bg">
+      <div className="p-5 md:p-8 space-y-6">
 
-      {/* ── Left: event list ──────────────────────────── */}
-      <aside className={`schedule-aside scrollbar-none${mobileShowDetail ? ' mobile-hidden' : ''}`}>
-        {/* Header */}
-        <div style={{ padding: '1.5rem 1.1rem 1rem', borderBottom: '1px solid var(--wis-border)' }}>
-          <p className="wis-eyebrow">Agenda</p>
-          <h1 className="wis-title" style={{ fontSize: '1.75rem', marginTop: '0.35rem' }}>Escalas</h1>
-          <p style={{ fontSize: '0.82rem', color: 'var(--wis-text-2)', margin: '0.45rem 0 0' }}>
+        {/* ── Header (igual a Eventos) ───────────────────── */}
+        <div className={`pt-2${mobileShowDetail ? ' schedule-mobile-hide' : ''}`}>
+          <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[color:var(--wis-text-3)]">
+            Gestão
+          </p>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[color:var(--wis-text)] mt-1">
+            Escalas
+          </h1>
+          <p className="text-[color:var(--wis-text-3)] text-sm mt-0.5">
             {sortedEvents.length === 0
               ? 'Sem eventos para escalar'
               : `${sortedEvents.length} evento${sortedEvents.length !== 1 ? 's' : ''} · escolhe um para ver quem serve`}
           </p>
         </div>
 
+        <div className="schedule-grid">
+      {/* ── Left: event list ──────────────────────────── */}
+      <aside className={`schedule-aside scrollbar-none${mobileShowDetail ? ' mobile-hidden' : ''}`}>
+        <p className="wis-tl-month" style={{ padding: '0.9rem 1rem 0.25rem', margin: 0 }}>Próximos eventos</p>
         {eventsLoading ? (
           <div style={{ padding: '0.75rem 0.625rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {Array.from({ length: 4 }).map((_, i) => (
@@ -669,8 +691,9 @@ export function ScheduleClient({ orgId: _orgId }: Props) {
                   <button
                     onClick={() => handleSelectEvent(event.id)}
                     style={{
-                      width: '100%', textAlign: 'left', padding: '0.625rem 0.75rem',
-                      borderRadius: 'var(--wis-radius-sm)', border: '1px solid transparent',
+                      width: '100%', textAlign: 'left', padding: '0.55rem 0.6rem',
+                      borderRadius: '0.875rem',
+                      border: `1px solid ${isSelected ? 'var(--wis-blue-border)' : 'transparent'}`,
                       cursor: 'pointer',
                       background: isSelected ? 'var(--wis-blue-soft)' : 'transparent',
                       color: 'var(--wis-text)',
@@ -689,46 +712,45 @@ export function ScheduleClient({ orgId: _orgId }: Props) {
                       }
                     }}
                   >
-                    {/* Selected left accent */}
-                    {isSelected && (
-                      <div style={{
-                        position: 'absolute', left: 0, top: 0, bottom: 0,
-                        width: '3px', borderRadius: '0 2px 2px 0',
-                        background: 'var(--wis-blue)',
-                      }} />
-                    )}
-
-                    {/* Name + status */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.375rem', paddingLeft: isSelected ? '0.25rem' : 0 }}>
-                      <p style={{ fontSize: '0.92rem', fontWeight: 600, color: isSelected ? 'var(--wis-blue)' : 'var(--wis-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0, flex: 1, minWidth: 0 }}>
-                        {event.name}
-                      </p>
-                      {!event.is_published && <span className="wis-pill">Rascunho</span>}
-                    </div>
-
-                    {/* Date + time */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', paddingLeft: isSelected ? '0.25rem' : 0 }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.7rem', color: 'var(--wis-text-3)' }}>
-                        <CalendarDays style={{ width: '0.65rem', height: '0.65rem', flexShrink: 0 }} />
-                        {formatDate(event.date)}
-                      </span>
-                      {event.time && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.7rem', color: 'var(--wis-text-3)' }}>
-                          <Clock style={{ width: '0.6rem', height: '0.6rem', flexShrink: 0 }} />
-                          {formatTime(event.time)}
+                    {(() => {
+                      const d = new Date(event.date + 'T00:00:00');
+                      const day = String(d.getDate()).padStart(2, '0');
+                      const month = d.toLocaleString('pt-PT', { month: 'short' }).replace('.', '').toUpperCase();
+                      return (
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%' }}>
+                          <span style={{
+                            width: '2.75rem', flexShrink: 0, textAlign: 'center', lineHeight: 1,
+                            padding: '0.45rem 0', borderRadius: '0.75rem',
+                            background: isSelected ? 'var(--wis-blue)' : 'var(--wis-surface-2)',
+                            color: isSelected ? '#fff' : 'var(--wis-text)',
+                          }}>
+                            <b style={{ display: 'block', fontSize: '1.05rem', fontWeight: 700, letterSpacing: '-0.03em' }}>{day}</b>
+                            <span style={{ display: 'block', fontSize: '0.55rem', fontWeight: 600, letterSpacing: '0.1em', marginTop: '0.2rem', opacity: isSelected ? 0.85 : 0.6 }}>{month}</span>
+                          </span>
+                          <span style={{ flex: 1, minWidth: 0 }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+                              <span style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--wis-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>
+                                {event.name}
+                              </span>
+                              {!event.is_published && <span className="wis-pill">Rascunho</span>}
+                            </span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginTop: '0.2rem', fontSize: '0.72rem', color: 'var(--wis-text-3)', minWidth: 0 }}>
+                              {event.time && (
+                                <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0 }}>
+                                  <Clock style={{ width: '0.7rem', height: '0.7rem' }} />{formatTime(event.time)}
+                                </span>
+                              )}
+                              {event.location && (
+                                <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', minWidth: 0, overflow: 'hidden' }}>
+                                  <MapPin style={{ width: '0.7rem', height: '0.7rem', flexShrink: 0 }} />
+                                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{event.location}</span>
+                                </span>
+                              )}
+                            </span>
+                          </span>
                         </span>
-                      )}
-                    </div>
-
-                    {/* Location */}
-                    {event.location && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', paddingLeft: isSelected ? '0.25rem' : 0 }}>
-                        <MapPin style={{ width: '0.6rem', height: '0.6rem', color: 'var(--wis-text-4)', flexShrink: 0 }} />
-                        <p style={{ fontSize: '0.68rem', color: 'var(--wis-text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
-                          {event.location}
-                        </p>
-                      </div>
-                    )}
+                      );
+                    })()}
                   </button>
                 </li>
               );
@@ -740,19 +762,19 @@ export function ScheduleClient({ orgId: _orgId }: Props) {
       {/* ── Right: event detail ───────────────────────── */}
       <main className={`schedule-main scrollbar-none${!mobileShowDetail ? ' mobile-hidden' : ''}`}>
         {!selectedEvent ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '22rem', padding: '2rem' }}>
             <div style={{ textAlign: 'center' }}>
               <CalendarDays style={{ width: '2.5rem', height: '2.5rem', margin: '0 auto 0.75rem', color: 'var(--wis-text-4)' }} />
               <p style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--wis-text-2)' }}>
                 Seleciona um evento
               </p>
               <p style={{ fontSize: '0.875rem', marginTop: '0.25rem', color: 'var(--wis-text-4)' }}>
-                Escolhe um evento na lista à esquerda
+                Escolhe um evento na lista
               </p>
             </div>
           </div>
         ) : (
-          <div className="schedule-detail-pad" style={{ padding: '1.5rem 2rem', maxWidth: '56rem' }}>
+          <div className="schedule-detail-pad" style={{ padding: '1.5rem 1.75rem' }}>
 
             {/* Mobile back button */}
             <button
@@ -773,30 +795,27 @@ export function ScheduleClient({ orgId: _orgId }: Props) {
             </button>
 
             {/* Event header */}
-            <div className="schedule-event-header" style={{
-              display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem',
-              paddingBottom: '1.25rem', marginBottom: '1.5rem',
-              borderBottom: '1px solid var(--wis-border)',
-            }}>
-              <div style={{ minWidth: 0 }}>
-                <p style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--wis-text-3)', marginBottom: '0.25rem' }}>
-                  Escala
-                </p>
-                <h1 style={{ fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--wis-text)', lineHeight: 1.1 }}>
-                  {selectedEvent.name}
-                </h1>
-                <p style={{ fontSize: '0.875rem', color: 'var(--wis-text-3)', marginTop: '0.375rem' }}>
-                  {formatDate(selectedEvent.date)}
-                  {selectedEvent.time && ` · ${selectedEvent.time.slice(0, 5)}`}
-                  {selectedEvent.location && ` · ${selectedEvent.location}`}
-                </p>
+            <div className="sch-head">
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                  <span className="wis-eyebrow" style={{ margin: 0 }}>Escala</span>
+                  <DarkBadge color={selectedEvent.is_published ? 'var(--wis-success)' : undefined}>
+                    {selectedEvent.is_published ? 'Publicado' : 'Rascunho'}
+                  </DarkBadge>
+                </div>
+                <h1 className="sch-head-title">{selectedEvent.name}</h1>
+                <div className="sch-head-meta">
+                  <span><CalendarDays />{formatDate(selectedEvent.date)}</span>
+                  {selectedEvent.time && <span><Clock />{formatTime(selectedEvent.time)}</span>}
+                  {selectedEvent.location && <span className="sch-head-loc"><MapPin />{selectedEvent.location}</span>}
+                </div>
               </div>
-
-              <div className="schedule-event-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                <DarkBadge color={selectedEvent.is_published ? 'var(--wis-success-bg)' : undefined}>
-                  {selectedEvent.is_published ? 'Publicado' : 'Rascunho'}
-                </DarkBadge>
-              </div>
+              {isAdmin && eventMinistries.length > 0 && (
+                <button onClick={() => setAddMinistryOpen(true)} className="dark-primary-btn sch-head-add">
+                  <Plus style={{ width: '0.875rem', height: '0.875rem' }} />
+                  Adicionar ministério
+                </button>
+              )}
             </div>
 
             {/* Ministry slots */}
@@ -831,16 +850,11 @@ export function ScheduleClient({ orgId: _orgId }: Props) {
               </div>
             )}
 
-            {/* Histórico de alterações — só admin/líder */}
-            {isAdmin && (
-              <div style={{ marginTop: '2rem' }}>
-                <p className="wis-eyebrow" style={{ marginBottom: '1rem' }}>Histórico</p>
-                <EventActivityTab eventId={selectedEvent.id} />
-              </div>
-            )}
           </div>
         )}
       </main>
+        </div>
+      </div>
 
       {selectedEvent && (
         <AddMinistryDialog

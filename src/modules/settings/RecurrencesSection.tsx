@@ -1,5 +1,6 @@
 'use client';
 
+import { TimeField } from '@/components/ui/date-time-field';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Plus, X, Repeat, CalendarClock, MapPin, Users2 } from 'lucide-react';
@@ -15,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { reportError } from '@/stores/errorDialogStore';
 
 const WEEKDAY_LABEL = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 
@@ -62,7 +64,7 @@ export function RecurrencesSection({ orgId: _orgId }: { orgId: string }) {
       }
       setEditing(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+      reportError(e, 'Erro ao guardar');
     }
   }
 
@@ -149,7 +151,7 @@ export function RecurrencesSection({ orgId: _orgId }: { orgId: string }) {
                   disabled={toggleActive.isPending}
                   onClick={async () => {
                     try { await toggleActive.mutateAsync({ id: r.id, active: !r.active }); }
-                    catch (e) { toast.error(e instanceof Error ? e.message : 'Erro'); }
+                    catch (e) { reportError(e, 'Erro'); }
                   }}
                   style={{
                     fontSize: '0.72rem', fontWeight: 700, padding: '0.25rem 0.65rem', borderRadius: '9999px',
@@ -168,7 +170,7 @@ export function RecurrencesSection({ orgId: _orgId }: { orgId: string }) {
                   onClick={async () => {
                     if (!confirm(`Eliminar "${r.name}"? Os eventos já gerados não são apagados.`)) return;
                     try { await remove.mutateAsync(r.id); toast.success('Eliminado'); }
-                    catch (e) { toast.error(e instanceof Error ? e.message : 'Erro'); }
+                    catch (e) { reportError(e, 'Erro'); }
                   }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--wis-text-4)', padding: '0.3rem' }}
                 >
@@ -207,7 +209,7 @@ export function RecurrencesSection({ orgId: _orgId }: { orgId: string }) {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="rec-time">Hora</Label>
-                <Input id="rec-time" type="time" value={form.time} onChange={(e) => setForm((f) => ({ ...f, time: e.target.value }))} />
+                <TimeField id="rec-time" value={form.time} onChange={(v) => setForm((f) => ({ ...f, time: v }))} />
               </div>
             </div>
 

@@ -80,7 +80,7 @@ export function MinistryFunctionSelector({
                         fontSize: '0.76rem', fontWeight: 500, cursor: 'pointer',
                         background: isSel ? 'var(--wis-success-bg)' : 'var(--wis-surface-2)',
                         color: isSel ? 'var(--wis-success)' : 'var(--wis-text-2)',
-                        border: `1px solid ${isSel ? '#bfe6d3' : 'var(--wis-border-strong)'}`,
+                        border: `1px solid ${isSel ? 'var(--wis-success-border)' : 'var(--wis-border-strong)'}`,
                       }}>
                       <span>{f.emoji}</span><span>{f.label}</span>
                       {isSel && <Check style={{ width: '0.66rem', height: '0.66rem' }} />}

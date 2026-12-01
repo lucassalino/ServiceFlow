@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { fetchDowngradeLockStateAction, chooseDowngradeSurvivorsAction } from '@/actions/downgrade';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props { orgId: string }
 
@@ -65,7 +66,7 @@ export function DowngradeLockScreen({ orgId }: Props) {
       qc.invalidateQueries({ queryKey: ['downgrade-lock', orgId] });
       setOpen(false);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar a escolha');
+      reportError(e, 'Erro ao guardar a escolha');
     } finally {
       setSaving(false);
     }
@@ -80,7 +81,7 @@ export function DowngradeLockScreen({ orgId }: Props) {
             display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
             padding: '0.45rem 0.8rem', borderRadius: '0.5rem',
             background: 'var(--wis-warning-bg)', color: 'var(--wis-warning)',
-            border: '1px solid #f3ddb6', cursor: 'pointer',
+            border: '1px solid var(--wis-warning-border)', cursor: 'pointer',
             fontSize: '0.78rem', fontWeight: 700,
           }}
         >

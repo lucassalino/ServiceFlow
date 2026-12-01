@@ -13,6 +13,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { LiturgyEditorPanel } from './LiturgyEditorPanel';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props { orgId: string }
 
@@ -33,7 +34,7 @@ export function LiturgiesClient({ orgId }: Props) {
       toast.success('Roteiro removido');
       setDeleteTarget(null);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : 'Erro ao remover');
+      reportError(e, 'Erro ao remover');
     }
   }
 

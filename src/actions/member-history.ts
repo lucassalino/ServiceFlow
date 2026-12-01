@@ -50,6 +50,8 @@ export async function fetchMemberHistoryAction(
   opts?: { limit?: number; offset?: number },
 ): Promise<MemberHistory> {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Sessão expirada');
   // Os tipos gerados ainda não incluem estas RPCs (ver migração 023).
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const rpc = supabase.rpc.bind(supabase) as any;

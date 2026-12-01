@@ -121,13 +121,15 @@ export interface CatalogSuggestion {
 
 /** Pesquisa no catálogo GLOBAL por nome ou artista (para reutilizar músicas). */
 export async function searchCatalogSongsAction(term: string): Promise<CatalogSuggestion[]> {
-  const q = (term ?? '').trim().replace(/[,()]/g, ' ').trim();
+  // Remove o que tem significado no filtro do PostgREST (vírgulas, parênteses,
+  // aspas, barra) e o valor vai entre aspas — o termo nunca vira sintaxe.
+  const q = (term ?? '').trim().replace(/[,()"\\*]/g, ' ').trim().slice(0, 80);
   if (q.length < 2) return [];
   const supabase = await createClient();
   const like = `%${q}%`;
   const { data, error } = await supabase.from('catalog_songs')
     .select('id, name, artist, lyrics, chords, youtube_url, spotify_url, bpm')
-    .or(`name.ilike.${like},artist.ilike.${like}`)
+    .or(`name.ilike."${like}",artist.ilike."${like}"`)
     .order('name').limit(20);
   if (error) return [];
   return (data ?? []) as CatalogSuggestion[];

@@ -100,7 +100,7 @@ export function SongInfoDialog({ song, onOpenChange }: Props) {
 
           {song.event_note && (
             <div style={{
-              marginTop: '1.25rem', background: 'var(--wis-warning-bg)', border: '1px solid #f3ddb6',
+              marginTop: '1.25rem', background: 'var(--wis-warning-bg)', border: '1px solid var(--wis-warning-border)',
               borderRadius: '0.875rem', padding: '0.85rem 1rem',
             }}>
               <p style={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--wis-warning)', marginBottom: '0.3rem' }}>

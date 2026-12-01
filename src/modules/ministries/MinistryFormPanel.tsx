@@ -11,6 +11,7 @@ import {
 import type { Ministry } from '@/types/models';
 import { usePlanLimitDialog } from '@/hooks/usePlanLimit';
 import { PlanLimitDialog } from '@/components/PlanLimitDialog';
+import { reportError } from '@/stores/errorDialogStore';
 
 interface Props {
   ministry?: Ministry | null;
@@ -71,7 +72,7 @@ export function MinistryFormPanel({ ministry, onBack }: Props) {
     } catch (e: unknown) {
       // Se for limite de plano, o modal explica — não mostramos toast genérico.
       if (planLimit.handleError(e)) return;
-      toast.error(e instanceof Error ? e.message : 'Erro ao guardar');
+      reportError(e, 'Erro ao guardar');
     }
   }
 

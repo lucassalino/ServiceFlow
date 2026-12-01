@@ -190,8 +190,8 @@ export function CalendarClient({ orgId }: Props) {
                             aspectRatio: '1',
                             borderRadius: '0.75rem',
                             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.25rem',
-                            background: isSelected ? '#fff' : isToday ? 'var(--wis-blue-soft)' : 'var(--wis-surface-2)',
-                            border: isSelected && isToday ? '2px solid var(--wis-blue)' : '1px solid transparent',
+                            background: isSelected ? 'var(--wis-blue)' : isToday ? 'var(--wis-blue-soft)' : 'var(--wis-surface-2)',
+                            border: isSelected && isToday ? '2px solid var(--wis-blue-border)' : '1px solid transparent',
                             cursor: 'pointer', transition: 'background 0.12s',
                           }}
                         >
@@ -203,7 +203,7 @@ export function CalendarClient({ orgId }: Props) {
                           )}
                           <span style={{
                             fontSize: '0.9rem', fontWeight: isSelected || isToday ? 700 : 500,
-                            color: isSelected ? '#0a0a0a' : isToday ? 'var(--wis-blue)' : 'var(--wis-text-2)',
+                            color: isSelected ? '#fff' : isToday ? 'var(--wis-blue)' : 'var(--wis-text-2)',
                           }}>
                             {date.getDate()}
                           </span>
@@ -212,7 +212,7 @@ export function CalendarClient({ orgId }: Props) {
                               {dayEvents.slice(0, 3).map((e, i) => (
                                 <span key={i} style={{
                                   width: '0.55rem', height: '2px', borderRadius: '9999px',
-                                  background: isSelected ? '#0a0a0a' : (e.color ?? 'var(--wis-blue)'),
+                                  background: isSelected ? '#fff' : (e.color ?? 'var(--wis-blue)'),
                                 }} />
                               ))}
                             </div>

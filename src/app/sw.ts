@@ -51,3 +51,37 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+// ── Web Push ────────────────────────────────────────────────────────────
+// O servidor (src/lib/web-push.ts) envia { title, body, url, tag }.
+self.addEventListener('push', (event) => {
+  let data: { title?: string; body?: string; url?: string; tag?: string } = {};
+  try { data = event.data?.json() ?? {}; } catch { data = { body: event.data?.text() }; }
+  event.waitUntil((async () => {
+    await self.registration.showNotification(data.title || 'WIS — Services', {
+      body: data.body,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/maskable-192.png',
+      tag: data.tag,
+      data: { url: data.url || '/' },
+    });
+    // Avisa as janelas abertas para atualizarem o sino na hora.
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    windows.forEach((c) => c.postMessage({ type: 'push-received' }));
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data as { url?: string })?.url || '/', self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const open = windows.find((c) => new URL(c.url).origin === self.location.origin) as WindowClient | undefined;
+    if (open) {
+      await open.focus();
+      await open.navigate(url).catch(() => undefined);
+      return;
+    }
+    await self.clients.openWindow(url);
+  })());
+});

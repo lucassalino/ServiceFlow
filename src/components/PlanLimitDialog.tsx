@@ -29,7 +29,7 @@ export function PlanLimitDialog({ error, onClose, isAdmin }: Props) {
           <div style={{
             width: '2.75rem', height: '2.75rem', borderRadius: '0.75rem',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'var(--wis-warning-bg)', border: '1px solid #f3ddb6',
+            background: 'var(--wis-warning-bg)', border: '1px solid var(--wis-warning-border)',
             marginBottom: '0.875rem',
           }}>
             <Lock style={{ width: '1.25rem', height: '1.25rem', color: 'var(--wis-warning)' }} />

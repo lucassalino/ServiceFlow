@@ -161,7 +161,7 @@ export function MemberDetailPanel({ member, isAdmin, canSeeEmail = isAdmin, onBa
                       fontSize: '0.7rem', fontWeight: 600, padding: '0.2rem 0.6rem',
                       borderRadius: '9999px',
                       background: 'var(--wis-danger-bg)', color: 'var(--wis-danger)',
-                      border: '1px solid #f5c9cb',
+                      border: '1px solid var(--wis-danger-border)',
                     }}>
                       Inactivo
                     </span>

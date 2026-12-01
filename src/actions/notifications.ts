@@ -1,5 +1,6 @@
 'use server';
 
+import { sendPushToUsers, type PushResult } from '@/lib/web-push';
 import { createClient } from '@/lib/supabase/server';
 import type { AppNotification } from '@/types/models';
 
@@ -40,7 +41,7 @@ export async function notifyEventSchedulesAction(
   eventName: string,
   /** Se indicado, notifica só estas pessoas; caso contrário, todas as escaladas. */
   userIdsFilter?: string[],
-): Promise<{ notified: number }> {
+): Promise<{ notified: number; push?: PushResult }> {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) throw new Error('Sessão expirada');
@@ -71,5 +72,16 @@ export async function notifyEventSchedulesAction(
   const { error: insertError } = await supabase.from('notifications').insert(rows);
   if (insertError) throw new Error(insertError.message);
 
-  return { notified: userIds.length };
+  // Push no telemóvel (só para quem ativou). Nunca lança.
+  const { data: ev } = await supabase.from('events').select('org_id').eq('id', eventId).maybeSingle();
+  const orgId = (ev as { org_id?: string } | null)?.org_id;
+  const push = await sendPushToUsers(userIds, {
+    title: 'Nova escala',
+    body: message,
+    url: orgId ? `/${orgId}/events?event=${eventId}` : '/',
+    tag: `event-${eventId}`,
+  });
+
+  return { notified: userIds.length, push };
+
 }

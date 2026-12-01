@@ -158,8 +158,15 @@ só o nome de apresentação (evita migrar `org_subscriptions`/`coupons`).
   seria falso. Os relatórios dizem "sem resposta".
 - **Multi-campus está em standby.** Uma igreja com vários campus cria uma
   organização (e assinatura) por campus. Não anunciar multi-campus nos planos.
-- **Notificações são manuais**, não automáticas ao publicar. Há 3 canais
-  independentes com escolha de destinatários: app (sino), WhatsApp, email.
+- **Notificações das escalas são manuais.** Botões separados no evento:
+  "Notificar na app" (sino + push no telemóvel) e "Notificar por WhatsApp"
+  (o email está dentro deste). **Exceção automática:** um evento criado já
+  publicado avisa todos os membros da organização (sino + push).
+- **Push (Web Push):** `src/lib/web-push.ts` (WebCrypto, sem lib). Chave
+  pública em `src/lib/vapid.ts`; privada no Secret `VAPID_PRIVATE_KEY`
+  (runtime, a MESMA nos dois Workers). Falhas ficam em
+  `push_subscriptions.last_error`. iPhone só com a app no ecrã principal
+  (iOS 16.4+).
 - **Emails:** cliente próprio com `fetch` (sem SDK, para poupar bundle).
   Nunca lança — falha de email não impede publicar a escala. Respeita opt-out,
   deduplica por evento e trava aos 90 envios/dia.

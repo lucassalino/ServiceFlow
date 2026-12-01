@@ -1,25 +1,29 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background:          hsl(var(--background));
-  --color-foreground:          hsl(var(--foreground));
-  --color-card:                hsl(var(--card));
-  --color-card-foreground:     hsl(var(--card-foreground));
-  --color-popover:             hsl(var(--popover));
-  --color-popover-foreground:  hsl(var(--popover-foreground));
-  --color-primary:             hsl(var(--primary));
-  --color-primary-foreground:  hsl(var(--primary-foreground));
-  --color-secondary:           hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted:               hsl(var(--muted));
-  --color-muted-foreground:    hsl(var(--muted-foreground));
-  --color-accent:              hsl(var(--accent));
-  --color-accent-foreground:   hsl(var(--accent-foreground));
-  --color-destructive:         hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border:              hsl(var(--border));
-  --color-input:               hsl(var(--input));
-  --color-ring:                hsl(var(--ring));
+  /* Os tokens do shadcn apontam para o design WIS — assim todos os
+     componentes base (janelas, menus, calendário, botões) seguem as cores
+     da app nos dois temas. As variáveis HSL antigas (--background, etc.)
+     continuam definidas mais abaixo para código que as use diretamente. */
+  --color-background:          var(--wis-canvas);
+  --color-foreground:          var(--wis-text);
+  --color-card:                var(--wis-surface);
+  --color-card-foreground:     var(--wis-text);
+  --color-popover:             var(--wis-surface);
+  --color-popover-foreground:  var(--wis-text);
+  --color-primary:             var(--wis-blue);
+  --color-primary-foreground:  #ffffff;
+  --color-secondary:           var(--wis-surface-3);
+  --color-secondary-foreground: var(--wis-text-2);
+  --color-muted:               var(--wis-surface-2);
+  --color-muted-foreground:    var(--wis-text-3);
+  --color-accent:              var(--wis-surface-3);
+  --color-accent-foreground:   var(--wis-text);
+  --color-destructive:         var(--wis-danger);
+  --color-destructive-foreground: #ffffff;
+  --color-border:              var(--wis-border);
+  --color-input:               var(--wis-border-strong);
+  --color-ring:                var(--wis-blue);
   --radius-sm:                 calc(var(--radius) - 4px);
   --radius-md:                 calc(var(--radius) - 2px);
   --radius-lg:                 var(--radius);
@@ -97,29 +101,68 @@
 }
 
 /* ── Schedule responsive layout ─────────────────────────────────────────── */
-.schedule-aside {
-  width: 15rem;
-  flex-shrink: 0;
-  overflow-y: auto;
-  position: relative;
-  z-index: 1;
-  border-right: 1px solid var(--wis-border);
-  background: var(--wis-surface);
+.schedule-grid {
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
 }
 
+.schedule-aside,
 .schedule-main {
-  flex: 1;
-  overflow-y: auto;
-  position: relative;
-  z-index: 1;
+  background: var(--wis-surface);
+  border: 1px solid var(--wis-border);
+  border-radius: 1.25rem;
+  box-shadow: var(--wis-shadow);
   min-width: 0;
 }
 
+.schedule-aside {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100dvh - 8rem);
+  overflow-y: auto;
+}
+
+.schedule-main {
+  min-height: 22rem;
+}
+
 @media (max-width: 767px) {
-  .schedule-aside {
-    width: 100%;
-    border-right: none;
+  .schedule-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
+
+  .schedule-aside {
+    position: static;
+    max-height: none;
+  }
+
+  .schedule-mobile-hide {
+    display: none !important;
+  }
+
+  /* No telemóvel o detalhe ocupa o ecrã sem moldura de cartão */
+  .schedule-main {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 0;
+  }
+  .schedule-main .schedule-detail-pad { padding: 0.25rem 0 1rem !important; }
+
+  /* Ministério como bloco próprio, linhas de pessoas compactas */
+  .sch-ministry {
+    border-top: 0 !important;
+    margin-bottom: 0.75rem;
+    padding: 0 0.75rem 0.25rem;
+    border-radius: 1rem;
+    background: var(--wis-surface);
+    border: 1px solid var(--wis-border) !important;
+  }
+  .sch-person { gap: 0.5rem !important; padding: 0.55rem 0 !important; }
+  .sch-person .dark-icon-btn { width: 1.9rem; height: 1.9rem; }
 
   .schedule-aside.mobile-hidden {
     display: none !important;
@@ -193,6 +236,9 @@
   --wis-warning-bg:  #fdf3e2;
   --wis-danger:      #c62f38;
   --wis-danger-bg:   #fdeded;
+  --wis-success-border: #bfe6d3;
+  --wis-warning-border: #f3ddb6;
+  --wis-danger-border:  #f5c9cb;
   --wis-info:        var(--wis-blue);
   --wis-info-bg:     var(--wis-blue-soft);
 
@@ -1007,9 +1053,9 @@ input[type="date"], input[type="time"] {
   border: 1px solid transparent;
   white-space: nowrap;
 }
-.wis-badge-success { background: var(--wis-success-bg); color: var(--wis-success); border-color: #bfe6d3; }
-.wis-badge-warning { background: var(--wis-warning-bg); color: var(--wis-warning); border-color: #f3ddb6; }
-.wis-badge-danger  { background: var(--wis-danger-bg);  color: var(--wis-danger);  border-color: #f5c9cb; }
+.wis-badge-success { background: var(--wis-success-bg); color: var(--wis-success); border-color: var(--wis-success-border); }
+.wis-badge-warning { background: var(--wis-warning-bg); color: var(--wis-warning); border-color: var(--wis-warning-border); }
+.wis-badge-danger  { background: var(--wis-danger-bg);  color: var(--wis-danger);  border-color: var(--wis-danger-border); }
 .wis-badge-info    { background: var(--wis-info-bg);    color: var(--wis-info);    border-color: var(--wis-blue-border); }
 .wis-badge-neutral { background: var(--wis-surface-3);  color: var(--wis-text-2);  border-color: var(--wis-border-strong); }
 .wis-badge-accent  { background: color-mix(in srgb, var(--wis-teal) 14%, transparent); color: var(--wis-teal); border-color: color-mix(in srgb, var(--wis-teal) 35%, transparent); }
@@ -1149,6 +1195,9 @@ input[type="date"], input[type="time"] {
   --wis-warning-bg:  #2a2013;
   --wis-danger:      #ff6b6b;
   --wis-danger-bg:   #2c1416;
+  --wis-success-border: #1d4a37;
+  --wis-warning-border: #4a3817;
+  --wis-danger-border:  #4d2327;
 
   --wis-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --wis-shadow:    0 1px 3px rgba(0, 0, 0, 0.5);
@@ -1500,3 +1549,188 @@ input[type="date"], input[type="time"] {
 .wis-rank[data-rank='1'] .wis-rank-n { color: var(--wis-warning); }
 .wis-rank[data-rank='2'] .wis-rank-n { color: var(--wis-text-2); }
 .wis-rank[data-rank='3'] .wis-rank-n { color: #b0714a; }
+
+/* ── Barra de ações dos formulários de evento (Cancelar / Voltar / Próximo)
+   Barra flutuante presa ao fundo do ecrã: o conteúdo passa por trás e os
+   botões estão sempre à mão. Acima da navegação inferior no telemóvel. */
+.ep-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Só o formulário faz scroll; a barra fica fixa no rodapé da coluna */
+.ep-main > .ep-content { flex: 1; min-height: 0; overflow-y: auto; }
+.ep-savebar { flex-shrink: 0; }
+.ep-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 3rem calc(0.875rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--wis-border-strong);
+  background: var(--wis-surface);
+}
+.ep-dock-progress { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.ep-dock-step { font-size: 0.78rem; font-weight: 600; color: var(--wis-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ep-dock-track { display: block; width: 9rem; height: 4px; border-radius: 9999px; background: var(--wis-surface-3); overflow: hidden; }
+.ep-dock-track > span { display: block; height: 100%; border-radius: inherit; background: var(--wis-blue); transition: width 0.25s ease; }
+.ep-dock-actions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+.ep-dock-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  height: 2.6rem; padding: 0 1.1rem; border-radius: 0.8rem;
+  font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  transition: background 0.12s, opacity 0.12s, transform 0.08s;
+  white-space: nowrap;
+}
+.ep-dock-btn:active { transform: scale(0.97); }
+.ep-dock-btn:disabled { opacity: 0.55; cursor: default; }
+.ep-dock-btn.ghost { background: transparent; border: 1px solid var(--wis-border-strong); color: var(--wis-text-2); }
+.ep-dock-btn.ghost:hover { background: var(--wis-surface-3); color: var(--wis-text); }
+.ep-dock-btn.primary { background: var(--wis-blue); border: 1px solid transparent; color: #fff; padding: 0 1.35rem; }
+.ep-dock-btn.primary:hover { background: var(--wis-blue-hover); }
+.ep-dock-cancel-icon { display: none; }
+@media (max-width: 640px) { .ep-dock-cancel-icon { display: block; } }
+
+@media (max-width: 1023px) {
+  .ep-dock { padding-bottom: 0.875rem; }
+}
+@media (max-width: 640px) {
+  .ep-dock { padding: 0.625rem 1.1rem; gap: 0.5rem; }
+  .ep-dock-progress { display: none; }
+  .ep-dock-actions { width: 100%; }
+  .ep-dock-actions > .ep-dock-btn { flex: 1 1 0; padding: 0 0.75rem; }
+  .ep-dock-actions > .ep-dock-btn.primary { flex: 1.6 1 0; }
+  /* A partir do passo 2, no telemóvel: Cancelar vira só um X */
+  .ep-dock-actions > .ep-dock-cancel { flex: 0 0 2.6rem; padding: 0; }
+  .ep-dock-cancel > span { display: none; }
+}
+
+/* ── Campos de data/hora nativos: o seletor segue o tema da app ───────── */
+:root input[type="date"], :root input[type="time"], :root input[type="datetime-local"] {
+  color-scheme: light;
+  accent-color: var(--wis-blue);
+}
+.dark input[type="date"], .dark input[type="time"], .dark input[type="datetime-local"] {
+  color-scheme: dark;
+}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.12s;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+/* ── Campo de data/hora da app (DateField / TimeField) ─────────────────── */
+.wis-field {
+  min-height: 2.4rem;
+  background: var(--wis-surface);
+  border-color: var(--wis-border-strong);
+  color: var(--wis-text);
+  cursor: pointer;
+}
+.wis-field:hover { border-color: color-mix(in srgb, var(--wis-blue) 45%, var(--wis-border-strong)); }
+.wis-field:focus-visible,
+.wis-field[data-state="open"] {
+  outline: none;
+  border-color: var(--wis-blue);
+  box-shadow: 0 0 0 3px var(--wis-blue-soft);
+}
+.wis-field[aria-invalid="true"] { border-color: var(--wis-danger); }
+.wis-field:disabled { cursor: not-allowed; background: var(--wis-surface-2); color: var(--wis-text-3); }
+
+/* ── Detalhe do evento: barra do topo e ações ─────────────────────────── */
+.ev-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+.ev-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (max-width: 640px) {
+  /* No telemóvel: "← Eventos" em cima e as ações numa grelha 2×2 */
+  .ev-topbar { flex-direction: column; align-items: stretch; gap: 0.875rem; margin-bottom: 1.25rem; }
+  .ev-topbar > button:first-child { align-self: flex-start; }
+  .ev-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .ev-actions > button {
+    width: 100%;
+    justify-content: center;
+    min-height: 2.75rem;
+    border-radius: 0.75rem !important;
+    padding: 0.5rem 0.625rem !important;
+    font-size: 0.8rem !important;
+    line-height: 1.15;
+    text-align: center;
+  }
+}
+@media (max-width: 767px) {
+  .ep-dock { padding-left: 1.1rem; padding-right: 1.1rem; }
+}
+
+/* ── Escalas: cabeçalho do evento ─────────────────────────────────────── */
+.sch-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  padding-bottom: 1.25rem; margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--wis-border);
+}
+.sch-head-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--wis-text); }
+.sch-head-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: 0.6rem; font-size: 0.85rem; color: var(--wis-text-3); }
+.sch-head-meta > span { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 0; }
+.sch-head-meta svg { width: 0.85rem; height: 0.85rem; flex-shrink: 0; }
+.sch-head-loc { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sch-head-add { flex-shrink: 0; }
+@media (max-width: 767px) {
+  .sch-head { flex-direction: column; align-items: stretch; gap: 1rem; padding-bottom: 1rem; }
+  .sch-head-title { font-size: 1.6rem; }
+  .sch-head-add { width: 100%; justify-content: center; min-height: 2.75rem; }
+}
+
+/* ── Equipa do ministério no evento (MinistryTeamCard) ─────────────────── */
+.mtc-card { background: var(--wis-surface); border: 1px solid var(--wis-border-strong); border-radius: 1rem; padding: 1.25rem 1.25rem 0.5rem; min-width: 0; }
+.mtc-head { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 0.875rem; }
+.mtc-dot { width: 0.65rem; height: 0.65rem; border-radius: 9999px; flex-shrink: 0; }
+.mtc-title { font-size: 1.05rem; font-weight: 700; color: var(--wis-text); letter-spacing: -0.01em; }
+.mtc-sub { font-size: 0.8rem; color: var(--wis-text-3); margin-top: 0.1rem; }
+.mtc-add { width: 2.4rem; height: 2.4rem; border-radius: 0.75rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--wis-surface-3); border: 1px solid var(--wis-border-strong); color: var(--wis-text); cursor: pointer; transition: background 0.12s; }
+.mtc-add:hover { background: var(--wis-surface-4); }
+.mtc-empty { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.75rem; padding: 1.1rem; border-radius: 0.75rem; border: 1px dashed var(--wis-border-strong); background: transparent; color: var(--wis-text-3); font-size: 0.85rem; cursor: pointer; }
+.mtc-empty:hover { color: var(--wis-text); border-color: var(--wis-text-4); }
+.mtc-list { list-style: none; margin: 0; padding: 0; }
+.mtc-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0; border-top: 1px solid var(--wis-border); }
+.mtc-name { font-size: 0.92rem; font-weight: 600; color: var(--wis-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mtc-warn { display: flex; flex-wrap: wrap; gap: 0.15rem 0.6rem; font-size: 0.72rem; margin-top: 0.15rem; }
+.mtc-warn > span { display: inline-flex; align-items: center; gap: 0.25rem; }
+.mtc-warn svg { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
+.mtc-select { display: inline-flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 10rem; max-width: 40vw; height: 2.4rem; padding: 0 0.75rem 0 0.9rem; border-radius: 0.75rem; border: 1px solid var(--wis-border-strong); background: var(--wis-canvas); color: var(--wis-text); font-size: 0.85rem; cursor: pointer; flex-shrink: 0; }
+.mtc-select > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mtc-select[data-empty] { color: var(--wis-text-3); }
+.mtc-select:disabled { cursor: default; color: var(--wis-text-4); }
+.mtc-select[data-state="open"] { border-color: var(--wis-blue); }
+.mtc-option { width: 100%; display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.65rem; border-radius: 0.5rem; font-size: 0.85rem; color: var(--wis-text-2); background: transparent; border: 0; cursor: pointer; text-align: left; }
+.mtc-option:hover { background: var(--wis-surface-3); color: var(--wis-text); }
+.mtc-option[data-on] { color: var(--wis-text); font-weight: 600; }
+.mtc-remove { width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: transparent; border: 0; color: var(--wis-text-3); cursor: pointer; }
+.mtc-remove:hover { background: var(--wis-danger-bg); color: var(--wis-danger); }
+.mtc-search { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.75rem; height: 2.5rem; border-radius: 0.75rem; border: 1px solid var(--wis-border-strong); background: var(--wis-canvas); color: var(--wis-text-3); }
+.mtc-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--wis-text); font-size: 16px; }
+.mtc-picker { display: flex; flex-direction: column; gap: 0.15rem; max-height: 55dvh; overflow-y: auto; margin: 0 -0.5rem; }
+.mtc-pick { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.5rem; border-radius: 0.75rem; cursor: pointer; }
+.mtc-pick:hover { background: var(--wis-surface-2); }
+.mtc-pick[data-on] { background: var(--wis-surface-2); }
+@media (max-width: 640px) {
+  .mtc-card { padding: 1rem 1rem 0.25rem; }
+  .mtc-row { flex-wrap: wrap; gap: 0.6rem; }
+  .mtc-row > div:nth-child(2) { flex: 1 1 calc(100% - 3.5rem); }
+  /* Função e remover passam para uma linha própria, alinhadas à direita do nome */
+  .mtc-select { flex: 1; width: auto; max-width: none; margin-left: 3.35rem; }
+}
