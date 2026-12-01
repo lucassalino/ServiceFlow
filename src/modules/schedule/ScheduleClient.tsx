@@ -94,11 +94,11 @@ function AddMinistryDialog({
           ) : (
             <div className="space-y-1 pr-3">
               {available.map((m) => (
-                <button key={m.id} onClick={() => handleAdd(m.id)}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors text-left">
-                  <span className="text-xl">{m.icon}</span>
+                <button key={m.id} onClick={() => handleAdd(m.id)} disabled={addMinistry.isPending}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-accent transition-colors text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <span className="h-2.5 w-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: m.color }} />
                   <span className="font-medium">{m.name}</span>
-                  <span className="ml-auto w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: m.color }} />
+                  <Plus className="ml-auto h-4 w-4 text-muted-foreground" />
                 </button>
               ))}
             </div>
@@ -365,7 +365,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
   const color = em.ministry.color;
 
   return (
-    <div style={{ borderTop: '1px solid var(--wis-border)' }}>
+    <div className="sch-ministry" style={{ borderTop: '1px solid var(--wis-border)' }}>
       {/* Header do ministério — risca de cor + nome, sem moldura */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: '0.6rem',
@@ -443,7 +443,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
               const conflict = findConflictingUnavailability(unavailabilityByUser?.[schedule.user_id], eventDate, eventTime);
               const otherMinistries = scheduleConflicts(schedule.user_id);
               return (
-                <div key={schedule.id} style={{
+                <div key={schedule.id} className="sch-person" style={{
                   display: 'flex', alignItems: 'center', gap: '0.75rem',
                   padding: '0.65rem 0.5rem 0.65rem 0.9rem',
                   borderRadius: 'var(--wis-radius-sm)',
@@ -815,7 +815,7 @@ export function ScheduleClient({ orgId }: Props) {
               </div>
 
               <div className="schedule-event-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                <DarkBadge color={selectedEvent.is_published ? 'var(--wis-success-bg)' : undefined}>
+                <DarkBadge color={selectedEvent.is_published ? 'var(--wis-success)' : undefined}>
                   {selectedEvent.is_published ? 'Publicado' : 'Rascunho'}
                 </DarkBadge>
                 {isAdmin && eventMinistries.length > 0 && (

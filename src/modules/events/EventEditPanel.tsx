@@ -70,14 +70,6 @@ const STEPS: { label: string; description: string; icon: React.ReactNode }[] = [
 
 // ── Shared styles ─────────────────────────────────────────────────────────────
 
-const primaryBtn: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-  padding: '0.55rem 1.375rem', borderRadius: '0.5rem',
-  background: 'var(--wis-blue)', color: '#fff',
-  fontSize: '0.875rem', fontWeight: 700,
-  border: 'none', cursor: 'pointer', transition: 'opacity 0.12s',
-};
-
 const ghostBtn: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
   padding: '0.55rem 1rem', borderRadius: '0.5rem',
@@ -200,13 +192,20 @@ function SaveBar({ onCancel, onSave, saving }: {
 }) {
   return (
     <div className="ep-savebar">
-      <button type="button" style={{ ...ghostBtn, opacity: saving ? 0.5 : 1 }} onClick={onCancel} disabled={saving}>
-        Cancelar
-      </button>
-      <button type="button" style={{ ...primaryBtn, opacity: saving ? 0.7 : 1 }} onClick={onSave} disabled={saving}>
-        <Check style={{ width: '0.9rem', height: '0.9rem' }} />
-        {saving ? 'A guardar…' : 'Gravar alterações'}
-      </button>
+      <div className="ep-dock">
+        <div className="ep-dock-progress">
+          <span className="ep-dock-step">A editar o evento</span>
+        </div>
+        <div className="ep-dock-actions">
+          <button type="button" className="ep-dock-btn ghost" onClick={onCancel} disabled={saving}>
+            Cancelar
+          </button>
+          <button type="button" className="ep-dock-btn primary" onClick={onSave} disabled={saving}>
+            <Check style={{ width: '0.95rem', height: '0.95rem' }} />
+            {saving ? 'A guardar…' : 'Gravar alterações'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

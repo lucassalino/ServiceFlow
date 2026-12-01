@@ -21,19 +21,19 @@ function Calendar({ className, classNames, showOutsideDays = true, locale = pt, 
       locale={locale}
       className={cn('p-3', className)}
       classNames={{
-        root: cn(defaultClassNames.root),
+        root: cn(defaultClassNames.root, 'relative'),
         months: 'flex flex-col sm:flex-row gap-2',
         month: 'flex flex-col gap-4',
-        month_caption: 'flex justify-center pt-1 relative items-center w-full',
+        month_caption: 'flex h-8 justify-center items-center w-full',
         caption_label: 'text-sm font-semibold capitalize',
-        nav: 'flex items-center gap-1 absolute inset-x-0 top-0 justify-between',
+        nav: 'pointer-events-none absolute inset-x-3 top-3 z-10 flex h-8 items-center justify-between',
         button_previous: cn(
           buttonVariants({ variant: 'outline' }),
-          'h-8 w-8 rounded-lg bg-transparent p-0 opacity-70 hover:opacity-100',
+          'pointer-events-auto h-8 w-8 rounded-lg bg-transparent p-0 opacity-70 hover:opacity-100',
         ),
         button_next: cn(
           buttonVariants({ variant: 'outline' }),
-          'h-8 w-8 rounded-lg bg-transparent p-0 opacity-70 hover:opacity-100',
+          'pointer-events-auto h-8 w-8 rounded-lg bg-transparent p-0 opacity-70 hover:opacity-100',
         ),
         month_grid: 'w-full border-collapse space-x-1',
         weekdays: 'flex',

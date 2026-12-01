@@ -63,14 +63,6 @@ const STEPS: { label: string; description: string; icon: React.ReactNode }[] = [
 
 // ── Shared button styles ──────────────────────────────────────────────────────
 
-const primaryBtn: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-  padding: '0.55rem 1.375rem', borderRadius: '0.5rem',
-  background: 'var(--wis-blue)', color: '#fff',
-  fontSize: '0.875rem', fontWeight: 700,
-  border: 'none', cursor: 'pointer', transition: 'opacity 0.12s',
-};
-
 const ghostBtn: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
   padding: '0.55rem 1rem', borderRadius: '0.5rem',
@@ -183,30 +175,46 @@ function SaveBar({ step, totalSteps, onCancel, onPrev, onNext, saving }: {
   onCancel: () => void; onPrev: () => void; onNext: () => void; saving: boolean;
 }) {
   const isLast = step === totalSteps;
+  const current = STEPS[step - 1];
   return (
     <div className="ep-savebar">
-      <button type="button" style={{ ...ghostBtn, opacity: saving ? 0.5 : 1 }} onClick={onCancel} disabled={saving}>
-        Cancelar
-      </button>
-      {step > 1 && (
-        <button type="button" style={{ ...ghostBtn, opacity: saving ? 0.5 : 1 }} onClick={onPrev} disabled={saving}>
-          <ArrowLeft style={{ width: '0.9rem', height: '0.9rem' }} />
-          Voltar
-        </button>
-      )}
-      <button type="button" style={{ ...primaryBtn, opacity: saving ? 0.7 : 1 }} onClick={onNext} disabled={saving}>
-        {isLast ? (
-          <>
-            <Check style={{ width: '0.9rem', height: '0.9rem' }} />
-            {saving ? 'A criar…' : 'Criar evento'}
-          </>
-        ) : (
-          <>
-            Próximo
-            <ArrowRight style={{ width: '0.9rem', height: '0.9rem' }} />
-          </>
-        )}
-      </button>
+      <div className="ep-dock">
+        <div className="ep-dock-progress">
+          <span className="ep-dock-step">Passo {step} de {totalSteps}{current ? ` · ${current.label}` : ''}</span>
+          <span className="ep-dock-track"><span style={{ width: `${(step / totalSteps) * 100}%` }} /></span>
+        </div>
+        <div className="ep-dock-actions">
+          {step === 1 ? (
+            <button type="button" className="ep-dock-btn ghost" onClick={onCancel} disabled={saving}>
+              Cancelar
+            </button>
+          ) : (
+            <>
+              <button type="button" className="ep-dock-btn ghost ep-dock-cancel" onClick={onCancel} disabled={saving} aria-label="Cancelar">
+                <X className="ep-dock-cancel-icon" style={{ width: '1rem', height: '1rem' }} />
+                <span>Cancelar</span>
+              </button>
+              <button type="button" className="ep-dock-btn ghost" onClick={onPrev} disabled={saving} aria-label="Voltar">
+                <ArrowLeft style={{ width: '0.95rem', height: '0.95rem' }} />
+                <span>Voltar</span>
+              </button>
+            </>
+          )}
+          <button type="button" className="ep-dock-btn primary" onClick={onNext} disabled={saving}>
+            {isLast ? (
+              <>
+                <Check style={{ width: '0.95rem', height: '0.95rem' }} />
+                {saving ? 'A criar…' : 'Criar evento'}
+              </>
+            ) : (
+              <>
+                Próximo
+                <ArrowRight style={{ width: '0.95rem', height: '0.95rem' }} />
+              </>
+            )}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

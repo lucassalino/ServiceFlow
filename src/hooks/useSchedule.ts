@@ -42,6 +42,8 @@ export function useAddMinistryToEvent() {
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: ['event-ministries', vars.eventId] });
       qc.invalidateQueries({ queryKey: ['event-activity', vars.eventId] });
+      // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
+      qc.invalidateQueries({ queryKey: ['event-assignments'] });
     },
   });
 }
@@ -54,6 +56,8 @@ export function useRemoveMinistryFromEvent() {
     onSuccess: (eventId) => {
       qc.invalidateQueries({ queryKey: ['event-ministries', eventId] });
       qc.invalidateQueries({ queryKey: ['event-activity', eventId] });
+      // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
+      qc.invalidateQueries({ queryKey: ['event-assignments'] });
     },
   });
 }
@@ -67,6 +71,8 @@ export function useAddPersonToSchedule() {
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ['event-schedules', data.event_ministry_id] });
       qc.invalidateQueries({ queryKey: ['event-activity'] });
+      // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
+      qc.invalidateQueries({ queryKey: ['event-assignments'] });
     },
   });
 }
@@ -79,6 +85,8 @@ export function useRemovePersonFromSchedule() {
     onSuccess: (eventMinistryId) => {
       qc.invalidateQueries({ queryKey: ['event-schedules', eventMinistryId] });
       qc.invalidateQueries({ queryKey: ['event-activity'] });
+      // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
+      qc.invalidateQueries({ queryKey: ['event-assignments'] });
     },
   });
 }
@@ -124,6 +132,8 @@ export function useUpdateEventSchedule() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['event-schedules'] });
       qc.invalidateQueries({ queryKey: ['event-activity'] });
+      // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
+      qc.invalidateQueries({ queryKey: ['event-assignments'] });
     },
   });
 }
@@ -160,6 +170,8 @@ export function useReorderEventSetlist() {
     onSettled: (_data, _err, { eventId }) => {
       qc.invalidateQueries({ queryKey: ['event-setlist', eventId] });
       qc.invalidateQueries({ queryKey: ['event-activity', eventId] });
+      // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
+      qc.invalidateQueries({ queryKey: ['event-assignments'] });
     },
   });
 }
