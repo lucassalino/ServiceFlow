@@ -13,6 +13,7 @@ import { useMinistries } from '@/hooks/useMinistries';
 import { useOrgMembers } from '@/hooks/useMembers';
 import { useSongs } from '@/hooks/useSongs';
 import { uploadEventImageAction } from '@/actions/events';
+import { compressImage } from '@/lib/image-compress';
 import {
   fetchEventSetupAction,
   setupEventScheduleAction,
@@ -268,7 +269,7 @@ export function EventDialog({ event, open, onOpenChange }: Props) {
     if (imageFile && activeOrg?.id) {
       try {
         const fd = new FormData();
-        fd.append('file', imageFile);
+        fd.append('file', await compressImage(imageFile));
         fd.append('orgId', activeOrg.id);
         const up = await uploadEventImageAction(fd);
           if (!up.ok) throw new Error(up.message);

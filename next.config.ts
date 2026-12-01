@@ -43,6 +43,9 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Capas de eventos são comprimidas no browser, mas fica margem para
+  // imagens que o browser não consiga converter (o bucket aceita até 5 MB).
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '**.supabase.co' },
