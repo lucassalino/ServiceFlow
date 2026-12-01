@@ -37,12 +37,24 @@ export async function getPushState(): Promise<PushState> {
   if (Notification.permission === 'denied') return 'denied';
   const reg = await navigator.serviceWorker.getRegistration();
   const sub = await reg?.pushManager.getSubscription();
+  if (sub && !sameKey(sub.options.applicationServerKey, VAPID_PUBLIC_KEY)) {
+    // Inscrição feita com uma chave VAPID antiga: o serviço de push recusa
+    // tudo o que enviarmos. Desfaz para o utilizador reativar.
+    await sub.unsubscribe().catch(() => undefined);
+    return 'off';
+  }
   return sub && Notification.permission === 'granted' ? 'on' : 'off';
 }
 
 function keyToBytes(base64url: string) {
   const b = atob(base64url.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (base64url.length % 4)) % 4));
   return Uint8Array.from(b, (c) => c.charCodeAt(0));
+}
+
+function sameKey(a: ArrayBuffer | null, b64: string) {
+  if (!a) return true; // browser não expõe a chave: assume que está certa
+  const x = new Uint8Array(a), y = keyToBytes(b64);
+  return x.length === y.length && x.every((v, i) => v === y[i]);
 }
 
 /** Tem de ser chamado a partir de um clique (exigência do iOS e do Chrome). */
