@@ -486,7 +486,7 @@ export function EventCreatePanel({ onBack }: Props) {
   return (
     <>
       <style>{`
-        .ep-layout { display: flex; min-height: 100%; max-width: 100%; }
+        .ep-layout { display: flex; height: 100%; max-width: 100%; overflow: hidden; }
         .ep-sidebar { display: flex; }
         .ep-steptabs { display: none; }
         .ep-content { padding: 2.5rem 3rem 4rem; min-width: 0; }
@@ -521,7 +521,8 @@ export function EventCreatePanel({ onBack }: Props) {
         <Sidebar current={step} onBack={onBack} onStepClick={goToStep} maxStepReached={maxStepReached} />
 
         {/* ── Content ──────────────────────────────────────────────────── */}
-        <div style={{ flex: 1, overflowY: 'auto' }} className="ep-content">
+        <div className="ep-main">
+        <div className="ep-content">
 
           {/* Abas de passos (só mobile) */}
           <div className="ep-steptabs scrollbar-none">
@@ -1053,15 +1054,16 @@ export function EventCreatePanel({ onBack }: Props) {
             </div>
           )}
 
-          {/* Barra de gravação única — cria o evento com todas as tabs (desktop) */}
-          <SaveBar
-            step={step} totalSteps={STEPS.length}
-            onCancel={onBack}
-            onPrev={() => setStep((s) => (s - 1) as typeof step)}
-            onNext={handleNext}
-            saving={saving || isPending}
-          />
+        </div>
 
+        {/* Barra de ações — fora da área de scroll, sempre visível */}
+        <SaveBar
+          step={step} totalSteps={STEPS.length}
+          onCancel={onBack}
+          onPrev={() => setStep((s) => (s - 1) as typeof step)}
+          onNext={handleNext}
+          saving={saving || isPending}
+          />
         </div>
       </div>
 

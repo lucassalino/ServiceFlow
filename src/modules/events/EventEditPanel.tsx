@@ -504,7 +504,7 @@ export function EventEditPanel({ event, onBack }: Props) {
   return (
     <>
       <style>{`
-        .ep-layout { display: flex; min-height: 100%; max-width: 100%; }
+        .ep-layout { display: flex; height: 100%; max-width: 100%; overflow: hidden; }
         .ep-sidebar { display: flex; }
         .ep-steptabs { display: none; }
         .ep-content { padding: 2.5rem 3rem 4rem; min-width: 0; }
@@ -538,7 +538,8 @@ export function EventEditPanel({ event, onBack }: Props) {
         {/* Desktop sidebar */}
         <Sidebar current={step} event={event} onBack={onBack} onStepClick={(n) => setStep(n as 1 | 2 | 3 | 4 | 5)} />
 
-        <div style={{ flex: 1, overflowY: 'auto' }} className="ep-content">
+        <div className="ep-main">
+        <div className="ep-content">
 
           {/* Abas de passos (só mobile) */}
           <div className="ep-steptabs scrollbar-none">
@@ -1022,9 +1023,10 @@ export function EventEditPanel({ event, onBack }: Props) {
             </div>
           )}
 
-          {/* Barra de gravação única — grava todas as tabs (desktop) */}
-          <SaveBar onCancel={onBack} onSave={() => doSaveAll()} saving={saving || isPending} />
+        </div>
 
+        {/* Barra de ações — fora da área de scroll, sempre visível */}
+        <SaveBar onCancel={onBack} onSave={() => doSaveAll()} saving={saving || isPending} />
         </div>
       </div>
 
