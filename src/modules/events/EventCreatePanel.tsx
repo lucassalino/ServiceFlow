@@ -418,7 +418,9 @@ export function EventCreatePanel({ onBack }: Props) {
           const fd = new FormData();
           fd.append('file', imageFile);
           fd.append('orgId', activeOrg.id);
-          coverImageUrl = await uploadEventImageAction(fd);
+          const up = await uploadEventImageAction(fd);
+          if (!up.ok) throw new Error(up.message);
+          coverImageUrl = up.url;
         }
         const ev = await createEvent.mutateAsync({
           ...values, color: null, cover_image_url: coverImageUrl,

@@ -461,7 +461,9 @@ export function EventEditPanel({ event, onBack }: Props) {
           const fd = new FormData();
           fd.append('file', imageFile);
           fd.append('orgId', event.org_id);
-          coverImageUrl = await uploadEventImageAction(fd);
+          const up = await uploadEventImageAction(fd);
+          if (!up.ok) throw new Error(up.message);
+          coverImageUrl = up.url;
         } else if (!imagePreview) {
           coverImageUrl = null;
         }
