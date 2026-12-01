@@ -1,5 +1,13 @@
 'use server';
 
+import { createClient } from '@/lib/supabase/server';
+
+async function requireSession(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  return !!user;
+}
+
 /**
  * Sugestões externas para o formulário de música, via API pública do Deezer
  * (sem chave/registo necessário). Só em complemento ao catálogo interno —
@@ -27,6 +35,7 @@ function formatDuration(totalSeconds: number | null | undefined): string | null 
 }
 
 export async function searchExternalSongsAction(term: string): Promise<ExternalSongSuggestion[]> {
+  if (!(await requireSession())) return [];
   const q = (term ?? '').trim();
   if (q.length < 2) return [];
 
@@ -51,6 +60,7 @@ export async function searchExternalSongsAction(term: string): Promise<ExternalS
 }
 
 export async function fetchExternalSongDetailsAction(trackId: string): Promise<ExternalSongDetails> {
+  if (!(await requireSession())) return { bpm: null, duration: null };
   try {
     const res = await fetch(`https://api.deezer.com/track/${encodeURIComponent(trackId)}`, {
       signal: AbortSignal.timeout(4000),
