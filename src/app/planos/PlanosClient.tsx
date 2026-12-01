@@ -318,8 +318,11 @@ export function PlanosClient({ plans, adminOrgId, initialCurrency }: Props) {
               </div>
 
               <div className="wis-cta-visual">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/screenshots/app-mobile-inicio.webp" alt="" loading="lazy" width={390} height={792} />
+                <div className="wis-cta-glow" aria-hidden />
+                <div className="wis-device wis-device-right">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/screenshots/app-mobile-inicio.webp" alt="" loading="lazy" width={390} height={792} />
+                </div>
               </div>
             </div>
           </Reveal>

@@ -575,13 +575,22 @@
   gap: 0.6rem;
   margin-top: 1.75rem;
 }
-.wis-cta-visual { display: flex; justify-content: center; }
-.wis-cta-visual img {
-  width: min(13rem, 100%);
-  height: auto;
-  border-radius: 1.6rem;
-  border: 1px solid var(--line-2);
-  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.8);
+.wis-cta-visual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-block: 1rem;
+}
+.wis-cta-glow {
+  position: absolute;
+  inset: 10% 15%;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgba(20, 92, 255, 0.45), transparent 75%);
+  filter: blur(20px);
+  z-index: 0;
+}
+.wis-device-right {
+  width: min(14rem, 80%);
   transform: rotate(3deg);
 }
 
