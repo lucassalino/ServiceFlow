@@ -12,7 +12,10 @@ export async function GET(request: Request) {
   const code = searchParams.get('code');
   const tokenHash = searchParams.get('token_hash');
   const type = searchParams.get('type') as EmailOtpType | null;
-  const next = searchParams.get('next') ?? '/';
+  // Só caminhos internos: "/algo". Recusa "//dominio", "/\\dominio" e
+  // "@dominio" (que com `${origin}${next}` viraria https://app@dominio).
+  const rawNext = searchParams.get('next') ?? '/';
+  const next = /^\/(?![\/\\])/.test(rawNext) ? rawNext : '/';
 
   const supabase = await createClient();
 
