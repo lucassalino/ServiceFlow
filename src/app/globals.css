@@ -97,28 +97,45 @@
 }
 
 /* ── Schedule responsive layout ─────────────────────────────────────────── */
-.schedule-aside {
-  width: 15rem;
-  flex-shrink: 0;
-  overflow-y: auto;
-  position: relative;
-  z-index: 1;
-  border-right: 1px solid var(--wis-border);
-  background: var(--wis-surface);
+.schedule-grid {
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
 }
 
+.schedule-aside,
 .schedule-main {
-  flex: 1;
-  overflow-y: auto;
-  position: relative;
-  z-index: 1;
+  background: var(--wis-surface);
+  border: 1px solid var(--wis-border);
+  border-radius: 1.25rem;
+  box-shadow: var(--wis-shadow);
   min-width: 0;
 }
 
+.schedule-aside {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100dvh - 8rem);
+  overflow-y: auto;
+}
+
+.schedule-main {
+  min-height: 22rem;
+}
+
 @media (max-width: 767px) {
+  .schedule-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .schedule-aside {
-    width: 100%;
-    border-right: none;
+    position: static;
+    max-height: none;
+  }
+
+  .schedule-mobile-hide {
+    display: none !important;
   }
 
   .schedule-aside.mobile-hidden {

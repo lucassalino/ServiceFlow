@@ -634,32 +634,28 @@ export function ScheduleClient({ orgId }: Props) {
   const existingMinistryIds = eventMinistries.map((em) => em.ministry_id);
 
   return (
-    <div style={{
-      display: 'flex', height: '100%', minHeight: 0, overflow: 'hidden',
-      position: 'relative', background: 'var(--wis-canvas)', color: 'var(--wis-text)',
-    }}>
-      {/* Spotlight */}
-      <div style={{
-        position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0,
-        backgroundImage: `
-          radial-gradient(ellipse 65% 55% at 80% -5%, rgba(210,210,235,0.10) 0%, transparent 65%),
-          radial-gradient(ellipse 35% 40% at 78% -2%, var(--wis-surface-3) 0%, transparent 50%)
-        `,
-      }} />
+    <div className="dash-purple-bg">
+      <div className="p-5 md:p-8 space-y-6">
 
-      {/* ── Left: event list ──────────────────────────── */}
-      <aside className={`schedule-aside scrollbar-none${mobileShowDetail ? ' mobile-hidden' : ''}`}>
-        {/* Header */}
-        <div style={{ padding: '1.5rem 1.1rem 1rem', borderBottom: '1px solid var(--wis-border)' }}>
-          <p className="wis-eyebrow">Agenda</p>
-          <h1 className="wis-title" style={{ fontSize: '1.75rem', marginTop: '0.35rem' }}>Escalas</h1>
-          <p style={{ fontSize: '0.82rem', color: 'var(--wis-text-2)', margin: '0.45rem 0 0' }}>
+        {/* ── Header (igual a Eventos) ───────────────────── */}
+        <div className={`pt-2${mobileShowDetail ? ' schedule-mobile-hide' : ''}`}>
+          <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[color:var(--wis-text-3)]">
+            Gestão
+          </p>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[color:var(--wis-text)] mt-1">
+            Escalas
+          </h1>
+          <p className="text-[color:var(--wis-text-3)] text-sm mt-0.5">
             {sortedEvents.length === 0
               ? 'Sem eventos para escalar'
               : `${sortedEvents.length} evento${sortedEvents.length !== 1 ? 's' : ''} · escolhe um para ver quem serve`}
           </p>
         </div>
 
+        <div className="schedule-grid">
+      {/* ── Left: event list ──────────────────────────── */}
+      <aside className={`schedule-aside scrollbar-none${mobileShowDetail ? ' mobile-hidden' : ''}`}>
+        <p className="wis-tl-month" style={{ padding: '0.9rem 1rem 0.25rem', margin: 0 }}>Próximos eventos</p>
         {eventsLoading ? (
           <div style={{ padding: '0.75rem 0.625rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {Array.from({ length: 4 }).map((_, i) => (
@@ -680,8 +676,9 @@ export function ScheduleClient({ orgId }: Props) {
                   <button
                     onClick={() => handleSelectEvent(event.id)}
                     style={{
-                      width: '100%', textAlign: 'left', padding: '0.625rem 0.75rem',
-                      borderRadius: 'var(--wis-radius-sm)', border: '1px solid transparent',
+                      width: '100%', textAlign: 'left', padding: '0.55rem 0.6rem',
+                      borderRadius: '0.875rem',
+                      border: `1px solid ${isSelected ? 'var(--wis-blue-border)' : 'transparent'}`,
                       cursor: 'pointer',
                       background: isSelected ? 'var(--wis-blue-soft)' : 'transparent',
                       color: 'var(--wis-text)',
@@ -700,46 +697,45 @@ export function ScheduleClient({ orgId }: Props) {
                       }
                     }}
                   >
-                    {/* Selected left accent */}
-                    {isSelected && (
-                      <div style={{
-                        position: 'absolute', left: 0, top: 0, bottom: 0,
-                        width: '3px', borderRadius: '0 2px 2px 0',
-                        background: 'var(--wis-blue)',
-                      }} />
-                    )}
-
-                    {/* Name + status */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.375rem', paddingLeft: isSelected ? '0.25rem' : 0 }}>
-                      <p style={{ fontSize: '0.92rem', fontWeight: 600, color: isSelected ? 'var(--wis-blue)' : 'var(--wis-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0, flex: 1, minWidth: 0 }}>
-                        {event.name}
-                      </p>
-                      {!event.is_published && <span className="wis-pill">Rascunho</span>}
-                    </div>
-
-                    {/* Date + time */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', paddingLeft: isSelected ? '0.25rem' : 0 }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.7rem', color: 'var(--wis-text-3)' }}>
-                        <CalendarDays style={{ width: '0.65rem', height: '0.65rem', flexShrink: 0 }} />
-                        {formatDate(event.date)}
-                      </span>
-                      {event.time && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.7rem', color: 'var(--wis-text-3)' }}>
-                          <Clock style={{ width: '0.6rem', height: '0.6rem', flexShrink: 0 }} />
-                          {formatTime(event.time)}
+                    {(() => {
+                      const d = new Date(event.date + 'T00:00:00');
+                      const day = String(d.getDate()).padStart(2, '0');
+                      const month = d.toLocaleString('pt-PT', { month: 'short' }).replace('.', '').toUpperCase();
+                      return (
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%' }}>
+                          <span style={{
+                            width: '2.75rem', flexShrink: 0, textAlign: 'center', lineHeight: 1,
+                            padding: '0.45rem 0', borderRadius: '0.75rem',
+                            background: isSelected ? 'var(--wis-blue)' : 'var(--wis-surface-2)',
+                            color: isSelected ? '#fff' : 'var(--wis-text)',
+                          }}>
+                            <b style={{ display: 'block', fontSize: '1.05rem', fontWeight: 700, letterSpacing: '-0.03em' }}>{day}</b>
+                            <span style={{ display: 'block', fontSize: '0.55rem', fontWeight: 600, letterSpacing: '0.1em', marginTop: '0.2rem', opacity: isSelected ? 0.85 : 0.6 }}>{month}</span>
+                          </span>
+                          <span style={{ flex: 1, minWidth: 0 }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+                              <span style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--wis-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>
+                                {event.name}
+                              </span>
+                              {!event.is_published && <span className="wis-pill">Rascunho</span>}
+                            </span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginTop: '0.2rem', fontSize: '0.72rem', color: 'var(--wis-text-3)', minWidth: 0 }}>
+                              {event.time && (
+                                <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0 }}>
+                                  <Clock style={{ width: '0.7rem', height: '0.7rem' }} />{formatTime(event.time)}
+                                </span>
+                              )}
+                              {event.location && (
+                                <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', minWidth: 0, overflow: 'hidden' }}>
+                                  <MapPin style={{ width: '0.7rem', height: '0.7rem', flexShrink: 0 }} />
+                                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{event.location}</span>
+                                </span>
+                              )}
+                            </span>
+                          </span>
                         </span>
-                      )}
-                    </div>
-
-                    {/* Location */}
-                    {event.location && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', paddingLeft: isSelected ? '0.25rem' : 0 }}>
-                        <MapPin style={{ width: '0.6rem', height: '0.6rem', color: 'var(--wis-text-4)', flexShrink: 0 }} />
-                        <p style={{ fontSize: '0.68rem', color: 'var(--wis-text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
-                          {event.location}
-                        </p>
-                      </div>
-                    )}
+                      );
+                    })()}
                   </button>
                 </li>
               );
@@ -751,19 +747,19 @@ export function ScheduleClient({ orgId }: Props) {
       {/* ── Right: event detail ───────────────────────── */}
       <main className={`schedule-main scrollbar-none${!mobileShowDetail ? ' mobile-hidden' : ''}`}>
         {!selectedEvent ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '22rem', padding: '2rem' }}>
             <div style={{ textAlign: 'center' }}>
               <CalendarDays style={{ width: '2.5rem', height: '2.5rem', margin: '0 auto 0.75rem', color: 'var(--wis-text-4)' }} />
               <p style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--wis-text-2)' }}>
                 Seleciona um evento
               </p>
               <p style={{ fontSize: '0.875rem', marginTop: '0.25rem', color: 'var(--wis-text-4)' }}>
-                Escolhe um evento na lista à esquerda
+                Escolhe um evento na lista
               </p>
             </div>
           </div>
         ) : (
-          <div className="schedule-detail-pad" style={{ padding: '1.5rem 2rem', maxWidth: '56rem' }}>
+          <div className="schedule-detail-pad" style={{ padding: '1.5rem 1.75rem' }}>
 
             {/* Mobile back button */}
             <button
@@ -852,6 +848,8 @@ export function ScheduleClient({ orgId }: Props) {
           </div>
         )}
       </main>
+        </div>
+      </div>
 
       {selectedEvent && (
         <AddMinistryDialog
