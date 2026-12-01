@@ -19,6 +19,7 @@ import { useOrgUnavailability } from '@/hooks/useAvailability';
 import { useOrgFamilies } from '@/hooks/useFamily';
 import { FamilySchedulingHints } from './FamilySchedulingHints';
 import { uploadEventImageAction } from '@/actions/events';
+import { compressImage } from '@/lib/image-compress';
 import { setupEventScheduleAction, setupEventSetlistAction, setupEventTimelineAction } from '@/actions/schedule';
 import { pickRandomSetlistAction } from '@/actions/songs';
 import { unwrapLockGuarded } from '@/lib/downgrade-lock';
@@ -416,7 +417,7 @@ export function EventCreatePanel({ onBack }: Props) {
         let coverImageUrl: string | null = null;
         if (imageFile) {
           const fd = new FormData();
-          fd.append('file', imageFile);
+          fd.append('file', await compressImage(imageFile));
           fd.append('orgId', activeOrg.id);
           const up = await uploadEventImageAction(fd);
           if (!up.ok) throw new Error(up.message);
