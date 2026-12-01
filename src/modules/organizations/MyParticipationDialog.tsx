@@ -1,5 +1,6 @@
 'use client';
 
+import { DateField } from '@/components/ui/date-time-field';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useMyParticipation, useSaveMyParticipation } from '@/hooks/useParticipation';
@@ -93,7 +94,7 @@ export function MyParticipationDialog({ orgId, open, onOpenChange, onboarding }:
               </div>
               <div className="space-y-1">
                 <Label htmlFor="birthday">Data de nascimento</Label>
-                <Input id="birthday" type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} style={{ colorScheme: 'dark' }} />
+                <DateField id="birthday" pastYears={100} clearable placeholder="Escolhe a data de nascimento" value={birthday} onChange={setBirthday} />
               </div>
             </div>
 

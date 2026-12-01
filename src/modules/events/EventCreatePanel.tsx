@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { DateField, TimeField } from '@/components/ui/date-time-field';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -183,11 +184,7 @@ function SaveBar({ step, totalSteps, onCancel, onPrev, onNext, saving }: {
 }) {
   const isLast = step === totalSteps;
   return (
-    <div className="ep-savebar" style={{
-      display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '0.75rem',
-      paddingTop: '1.5rem', marginTop: '2rem',
-      borderTop: '1px solid var(--wis-border)',
-    }}>
+    <div className="ep-savebar">
       <button type="button" style={{ ...ghostBtn, opacity: saving ? 0.5 : 1 }} onClick={onCancel} disabled={saving}>
         Cancelar
       </button>
@@ -575,12 +572,12 @@ export function EventCreatePanel({ onBack }: Props) {
                   <div className="ep-date-grid">
                     <div className="space-y-1.5">
                       <Label>Data <span style={{ color: 'var(--wis-danger)' }}>*</span></Label>
-                      <Input type="date" {...register('date')} />
+                      <DateField value={watch('date') ?? ''} onChange={(v) => setValue('date', v, { shouldValidate: true, shouldDirty: true })} invalid={!!errors.date} />
                       {errors.date && <p style={{ fontSize: '0.75rem', color: 'var(--wis-danger)' }}>{errors.date.message}</p>}
                     </div>
                     <div className="space-y-1.5">
                       <Label>Horário <span style={{ color: 'var(--wis-danger)' }}>*</span></Label>
-                      <Input type="time" {...register('time')} />
+                      <TimeField value={watch('time') ?? ''} onChange={(v) => setValue('time', v, { shouldValidate: true, shouldDirty: true })} invalid={!!errors.time} />
                       {errors.time && <p style={{ fontSize: '0.75rem', color: 'var(--wis-danger)' }}>{errors.time.message}</p>}
                     </div>
                   </div>
@@ -588,7 +585,7 @@ export function EventCreatePanel({ onBack }: Props) {
                   {/* Hora de chegada */}
                   <div className="space-y-1.5">
                     <Label>Hora de chegada da equipa</Label>
-                    <Input type="time" {...register('arrival_time')} />
+                    <TimeField value={watch('arrival_time') ?? ''} onChange={(v) => setValue('arrival_time', v, { shouldValidate: true, shouldDirty: true })} invalid={!!errors.arrival_time} clearable />
                     <p style={{ fontSize: '0.72rem', color: 'var(--wis-text-3)' }}>
                       Opcional — a que horas a equipa deve chegar (ensaio/passagem de som).
                     </p>
@@ -999,7 +996,7 @@ export function EventCreatePanel({ onBack }: Props) {
               <div className="ep-date-grid" style={{ alignItems: 'end' }}>
                 <div className="space-y-1.5">
                   <Label>Hora</Label>
-                  <Input type="time" value={newTimelineTime} onChange={(e) => setNewTimelineTime(e.target.value)} />
+                  <TimeField value={newTimelineTime} onChange={setNewTimelineTime} />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Momento</Label>

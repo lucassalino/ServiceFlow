@@ -23,7 +23,7 @@ export function CheckinQrSection({ orgId }: Props) {
 
   useEffect(() => {
     if (!checkinUrl) return;
-    QRCode.toDataURL(checkinUrl, { width: 240, margin: 1, color: { dark: 'var(--wis-surface)', light: 'var(--wis-surface)' } })
+    QRCode.toDataURL(checkinUrl, { width: 240, margin: 1, color: { dark: '#0d1b2e', light: '#ffffff' } })
       .then(setQrDataUrl).catch(() => setQrDataUrl(null));
   }, [checkinUrl]);
 

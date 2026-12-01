@@ -77,7 +77,7 @@ export function RegisterForm({ className }: { className?: string }) {
     return (
       <div className={cn('flex flex-col items-center text-center gap-3 py-4', className)}>
         <div className="flex h-12 w-12 items-center justify-center rounded-full"
-          style={{ background: 'var(--wis-success-bg)', border: '1px solid #bfe6d3' }}>
+          style={{ background: 'var(--wis-success-bg)', border: '1px solid var(--wis-success-border)' }}>
           <MailCheck className="h-6 w-6" style={{ color: 'var(--wis-success)' }} />
         </div>
         <h3 className="text-base font-semibold text-[color:var(--wis-text)]">Confirma o teu email</h3>

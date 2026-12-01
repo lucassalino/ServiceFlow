@@ -61,7 +61,7 @@ export function FeatureLockedCard({ feature, planName }: { feature: PlanFeature;
       <div style={{
         width: '2.5rem', height: '2.5rem', borderRadius: '0.75rem', margin: '0 auto 0.875rem',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: 'var(--wis-warning-bg)', border: '1px solid #f3ddb6',
+        background: 'var(--wis-warning-bg)', border: '1px solid var(--wis-warning-border)',
       }}>
         <Lock style={{ width: '1.1rem', height: '1.1rem', color: 'var(--wis-warning)' }} />
       </div>
@@ -115,7 +115,7 @@ export function PlanBadge({ state }: { state: PlanState }) {
         display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
         fontSize: '0.68rem', fontWeight: 700, padding: '0.15rem 0.5rem',
         borderRadius: '9999px', letterSpacing: '0.03em',
-        background: 'var(--wis-success-bg)', border: '1px solid #bfe6d3',
+        background: 'var(--wis-success-bg)', border: '1px solid var(--wis-success-border)',
         color: 'var(--wis-success)',
       }}>
         <Sparkles style={{ width: '0.7rem', height: '0.7rem' }} />

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
   Plus, X, Check, Users, ChevronDown, ChevronRight,
-  Pencil, CalendarDays, ArrowLeft, Clock, MapPin, Minus, CalendarOff, AlertTriangle, UserCheck,
+  Pencil, CalendarDays, ArrowLeft, Clock, MapPin, Minus, CalendarOff, AlertTriangle, UserCheck, UserPlus,
 } from 'lucide-react';
 import { useEvents } from '@/hooks/useEvents';
 import { useOrgStore } from '@/stores/orgStore';
@@ -41,7 +41,6 @@ import type { Ministry, EventMinistry, EventSchedule, MinistryMember } from '@/t
 
 interface Props { orgId: string }
 
-import { EventActivityTab } from '@/modules/events/EventDetailPanel';
 import { reportError } from '@/stores/errorDialogStore';
 
 // ── Shared dark badge ────────────────────────────────────────────────────────
@@ -256,7 +255,7 @@ function PersonDialog({
           )}
           {selectedUserId && conflictMinistries(selectedUserId).length > 0 && (
             <div className="flex items-start gap-2 rounded-md p-2.5 text-xs"
-              style={{ background: 'var(--wis-warning-bg)', border: '1px solid #f3ddb6', color: 'var(--wis-warning)' }}>
+              style={{ background: 'var(--wis-warning-bg)', border: '1px solid var(--wis-warning-border)', color: 'var(--wis-warning)' }}>
               <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
               <span>Esta pessoa já está escalada em <strong>{conflictMinistries(selectedUserId).join(', ')}</strong> neste mesmo evento.</span>
             </div>
@@ -397,6 +396,16 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
         {/* Actions — admin only */}
         {isAdmin && (
           <button
+            onClick={() => setAddPersonOpen(true)}
+            className="dark-icon-btn"
+            title="Adicionar pessoa"
+            aria-label={`Adicionar pessoa a ${em.ministry.name}`}
+          >
+            <UserPlus style={{ width: '0.875rem', height: '0.875rem' }} />
+          </button>
+        )}
+        {isAdmin && (
+          <button
             onClick={() => setConfirmRemoveOpen(true)}
             className="dark-icon-btn danger"
             title="Remover ministério"
@@ -420,6 +429,12 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
           ) : schedules.length === 0 ? (
             <div style={{ padding: '0.5rem 0 0.9rem 0.9rem', fontSize: '0.875rem', color: 'var(--wis-text-3)' }}>
               Nenhuma pessoa escalada.
+              {isAdmin && (
+                <button onClick={() => setAddPersonOpen(true)}
+                  style={{ marginLeft: '0.5rem', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--wis-blue)', fontWeight: 600, fontSize: '0.85rem' }}>
+                  Adicionar pessoa
+                </button>
+              )}
             </div>
           ) : (
             schedules.map((schedule, idx) => {
@@ -803,6 +818,12 @@ export function ScheduleClient({ orgId }: Props) {
                 <DarkBadge color={selectedEvent.is_published ? 'var(--wis-success-bg)' : undefined}>
                   {selectedEvent.is_published ? 'Publicado' : 'Rascunho'}
                 </DarkBadge>
+                {isAdmin && eventMinistries.length > 0 && (
+                  <button onClick={() => setAddMinistryOpen(true)} className="dark-primary-btn">
+                    <Plus style={{ width: '0.875rem', height: '0.875rem' }} />
+                    Ministério
+                  </button>
+                )}
               </div>
             </div>
 
@@ -838,13 +859,6 @@ export function ScheduleClient({ orgId }: Props) {
               </div>
             )}
 
-            {/* Histórico de alterações — só admin/líder */}
-            {isAdmin && (
-              <div style={{ marginTop: '2rem' }}>
-                <p className="wis-eyebrow" style={{ marginBottom: '1rem' }}>Histórico</p>
-                <EventActivityTab eventId={selectedEvent.id} />
-              </div>
-            )}
           </div>
         )}
       </main>

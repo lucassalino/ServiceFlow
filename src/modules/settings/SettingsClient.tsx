@@ -1,5 +1,6 @@
 'use client';
 
+import { DateField } from '@/components/ui/date-time-field';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -485,7 +486,7 @@ export function SettingsClient({ orgId }: Props) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="birthday">Data de aniversário</Label>
-              <Input id="birthday" type="date" {...profileForm.register('birthday')} />
+              <DateField id="birthday" pastYears={100} clearable placeholder="Escolhe a data de nascimento" value={profileForm.watch('birthday') ?? ''} onChange={(v) => profileForm.setValue('birthday', v, { shouldDirty: true, shouldValidate: true })} />
               <p style={{ fontSize: '0.72rem', color: 'var(--wis-text-3)' }}>
                 Aparece nos aniversariantes do mês no painel da organização.
               </p>
@@ -730,7 +731,7 @@ export function SettingsClient({ orgId }: Props) {
               display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
               padding: '0.5rem 1rem', fontSize: '0.85rem', fontWeight: 600,
               background: 'var(--wis-danger-bg)', color: 'var(--wis-danger)',
-              border: '1px solid #f5c9cb', borderRadius: '0.5rem', cursor: 'pointer',
+              border: '1px solid var(--wis-danger-border)', borderRadius: '0.5rem', cursor: 'pointer',
               transition: 'background 0.15s, border-color 0.15s',
             }}
             onMouseEnter={(e) => {
@@ -762,7 +763,7 @@ export function SettingsClient({ orgId }: Props) {
               display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
               padding: '0.5rem 1.125rem', fontSize: '0.85rem', fontWeight: 600,
               background: 'var(--wis-danger-bg)', color: 'var(--wis-danger)',
-              border: '1px solid #f5c9cb', borderRadius: '0.5rem', cursor: 'pointer',
+              border: '1px solid var(--wis-danger-border)', borderRadius: '0.5rem', cursor: 'pointer',
               transition: 'background 0.15s',
             }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--wis-danger-bg)'; }}

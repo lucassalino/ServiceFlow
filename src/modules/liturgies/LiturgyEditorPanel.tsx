@@ -1,5 +1,6 @@
 'use client';
 
+import { DateField } from '@/components/ui/date-time-field';
 import { useState } from 'react';
 import { ArrowLeft, Plus, Trash2, GripVertical, Save, ClipboardList } from 'lucide-react';
 import { toast } from 'sonner';
@@ -166,7 +167,7 @@ export function LiturgyEditorPanel({ liturgy, onClose }: Props) {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="lit-date">Data</Label>
-            <Input id="lit-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <DateField id="lit-date" value={date} onChange={setDate} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="lit-theme">Tema (opcional)</Label>

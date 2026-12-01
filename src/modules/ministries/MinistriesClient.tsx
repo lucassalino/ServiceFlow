@@ -345,7 +345,7 @@ function MinistryCard({
           fontSize: '0.6rem', fontWeight: 700, padding: '0.1rem 0.4rem',
           borderRadius: '9999px', letterSpacing: '0.04em',
           background: 'var(--wis-danger-bg)', color: 'var(--wis-danger)',
-          border: '1px solid #f5c9cb',
+          border: '1px solid var(--wis-danger-border)',
         }}>
           INACTIVO
         </span>

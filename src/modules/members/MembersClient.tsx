@@ -264,7 +264,7 @@ export function MembersClient() {
                           fontSize: '0.7rem', fontWeight: 600, padding: '0.15rem 0.55rem',
                           borderRadius: '9999px',
                           background: 'var(--wis-danger-bg)', color: 'var(--wis-danger)',
-                          border: '1px solid #f5c9cb',
+                          border: '1px solid var(--wis-danger-border)',
                         }}>
                           Inactivo
                         </span>
@@ -326,7 +326,7 @@ export function MembersClient() {
             {pendingInvites.map((inv) => (
               <div key={inv.id} className="events-dark-card" style={{ cursor: 'default' }}>
                 <div className="h-10 w-10 shrink-0 rounded-full flex items-center justify-center"
-                  style={{ background: 'var(--wis-warning-bg)', border: '1px solid #f3ddb6' }}>
+                  style={{ background: 'var(--wis-warning-bg)', border: '1px solid var(--wis-warning-border)' }}>
                   <Mail className="h-4 w-4" style={{ color: 'var(--wis-warning)' }} />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -336,7 +336,7 @@ export function MembersClient() {
                       fontSize: '0.7rem', fontWeight: 600, padding: '0.15rem 0.55rem',
                       borderRadius: '9999px',
                       background: 'var(--wis-warning-bg)', color: 'var(--wis-warning)',
-                      border: '1px solid #f3ddb6',
+                      border: '1px solid var(--wis-warning-border)',
                     }}>
                       Aguarda entrada
                     </span>

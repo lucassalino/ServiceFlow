@@ -116,7 +116,7 @@ export function MinistryDetailPanel({
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
                     padding: '0.375rem 0.875rem', fontSize: '0.775rem', fontWeight: 500,
-                    background: 'var(--wis-danger-bg)', border: '1px solid #f5c9cb',
+                    background: 'var(--wis-danger-bg)', border: '1px solid var(--wis-danger-border)',
                     borderRadius: '0.5rem', color: 'var(--wis-danger)', cursor: 'pointer',
                     transition: 'background 0.12s',
                   }}
@@ -163,14 +163,14 @@ export function MinistryDetailPanel({
                     fontSize: '0.7rem', fontWeight: 600, padding: '0.15rem 0.5rem',
                     borderRadius: '9999px', letterSpacing: '0.04em',
                     background: 'var(--wis-success-bg)', color: 'var(--wis-success)',
-                    border: '1px solid #bfe6d3',
+                    border: '1px solid var(--wis-success-border)',
                   }}>Activo</span>
                 ) : (
                   <span style={{
                     fontSize: '0.7rem', fontWeight: 600, padding: '0.15rem 0.5rem',
                     borderRadius: '9999px', letterSpacing: '0.04em',
                     background: 'var(--wis-danger-bg)', color: 'var(--wis-danger)',
-                    border: '1px solid #f5c9cb',
+                    border: '1px solid var(--wis-danger-border)',
                   }}>Inactivo</span>
                 )}
                 <span style={{ fontSize: '0.75rem', color: 'var(--wis-text-3)' }}>

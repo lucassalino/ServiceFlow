@@ -125,7 +125,7 @@ export function EventDetailDrawer({ event, open, onClose }: Props) {
                     borderRadius: '9999px', letterSpacing: '0.1em', textTransform: 'uppercase',
                     background: event.is_published ? 'var(--wis-success-bg)' : 'var(--wis-surface-3)',
                     color: event.is_published ? 'var(--wis-success)' : 'var(--wis-text-3)',
-                    border: `1px solid ${event.is_published ? '#bfe6d3' : 'var(--wis-border-strong)'}`,
+                    border: `1px solid ${event.is_published ? 'var(--wis-success-border)' : 'var(--wis-border-strong)'}`,
                   }}>
                     {event.is_published ? 'Publicado' : 'Rascunho'}
                   </span>

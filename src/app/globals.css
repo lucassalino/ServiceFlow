@@ -1,25 +1,29 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background:          hsl(var(--background));
-  --color-foreground:          hsl(var(--foreground));
-  --color-card:                hsl(var(--card));
-  --color-card-foreground:     hsl(var(--card-foreground));
-  --color-popover:             hsl(var(--popover));
-  --color-popover-foreground:  hsl(var(--popover-foreground));
-  --color-primary:             hsl(var(--primary));
-  --color-primary-foreground:  hsl(var(--primary-foreground));
-  --color-secondary:           hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted:               hsl(var(--muted));
-  --color-muted-foreground:    hsl(var(--muted-foreground));
-  --color-accent:              hsl(var(--accent));
-  --color-accent-foreground:   hsl(var(--accent-foreground));
-  --color-destructive:         hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border:              hsl(var(--border));
-  --color-input:               hsl(var(--input));
-  --color-ring:                hsl(var(--ring));
+  /* Os tokens do shadcn apontam para o design WIS — assim todos os
+     componentes base (janelas, menus, calendário, botões) seguem as cores
+     da app nos dois temas. As variáveis HSL antigas (--background, etc.)
+     continuam definidas mais abaixo para código que as use diretamente. */
+  --color-background:          var(--wis-canvas);
+  --color-foreground:          var(--wis-text);
+  --color-card:                var(--wis-surface);
+  --color-card-foreground:     var(--wis-text);
+  --color-popover:             var(--wis-surface);
+  --color-popover-foreground:  var(--wis-text);
+  --color-primary:             var(--wis-blue);
+  --color-primary-foreground:  #ffffff;
+  --color-secondary:           var(--wis-surface-3);
+  --color-secondary-foreground: var(--wis-text-2);
+  --color-muted:               var(--wis-surface-2);
+  --color-muted-foreground:    var(--wis-text-3);
+  --color-accent:              var(--wis-surface-3);
+  --color-accent-foreground:   var(--wis-text);
+  --color-destructive:         var(--wis-danger);
+  --color-destructive-foreground: #ffffff;
+  --color-border:              var(--wis-border);
+  --color-input:               var(--wis-border-strong);
+  --color-ring:                var(--wis-blue);
   --radius-sm:                 calc(var(--radius) - 4px);
   --radius-md:                 calc(var(--radius) - 2px);
   --radius-lg:                 var(--radius);
@@ -210,6 +214,9 @@
   --wis-warning-bg:  #fdf3e2;
   --wis-danger:      #c62f38;
   --wis-danger-bg:   #fdeded;
+  --wis-success-border: #bfe6d3;
+  --wis-warning-border: #f3ddb6;
+  --wis-danger-border:  #f5c9cb;
   --wis-info:        var(--wis-blue);
   --wis-info-bg:     var(--wis-blue-soft);
 
@@ -1024,9 +1031,9 @@ input[type="date"], input[type="time"] {
   border: 1px solid transparent;
   white-space: nowrap;
 }
-.wis-badge-success { background: var(--wis-success-bg); color: var(--wis-success); border-color: #bfe6d3; }
-.wis-badge-warning { background: var(--wis-warning-bg); color: var(--wis-warning); border-color: #f3ddb6; }
-.wis-badge-danger  { background: var(--wis-danger-bg);  color: var(--wis-danger);  border-color: #f5c9cb; }
+.wis-badge-success { background: var(--wis-success-bg); color: var(--wis-success); border-color: var(--wis-success-border); }
+.wis-badge-warning { background: var(--wis-warning-bg); color: var(--wis-warning); border-color: var(--wis-warning-border); }
+.wis-badge-danger  { background: var(--wis-danger-bg);  color: var(--wis-danger);  border-color: var(--wis-danger-border); }
 .wis-badge-info    { background: var(--wis-info-bg);    color: var(--wis-info);    border-color: var(--wis-blue-border); }
 .wis-badge-neutral { background: var(--wis-surface-3);  color: var(--wis-text-2);  border-color: var(--wis-border-strong); }
 .wis-badge-accent  { background: color-mix(in srgb, var(--wis-teal) 14%, transparent); color: var(--wis-teal); border-color: color-mix(in srgb, var(--wis-teal) 35%, transparent); }
@@ -1166,6 +1173,9 @@ input[type="date"], input[type="time"] {
   --wis-warning-bg:  #2a2013;
   --wis-danger:      #ff6b6b;
   --wis-danger-bg:   #2c1416;
+  --wis-success-border: #1d4a37;
+  --wis-warning-border: #4a3817;
+  --wis-danger-border:  #4d2327;
 
   --wis-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --wis-shadow:    0 1px 3px rgba(0, 0, 0, 0.5);
@@ -1517,3 +1527,100 @@ input[type="date"], input[type="time"] {
 .wis-rank[data-rank='1'] .wis-rank-n { color: var(--wis-warning); }
 .wis-rank[data-rank='2'] .wis-rank-n { color: var(--wis-text-2); }
 .wis-rank[data-rank='3'] .wis-rank-n { color: #b0714a; }
+
+/* ── Barra de ações dos formulários de evento (Cancelar / Voltar / Próximo)
+   Fica fixa no fundo da área de scroll; o conteúdo passa por trás. */
+.ep-savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  padding: 0.875rem 0 calc(0.875rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--wis-border);
+  background: color-mix(in srgb, var(--wis-canvas) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+@media (max-width: 1023px) {
+  /* Acima da barra de navegação inferior */
+  .ep-savebar {
+    bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 0.875rem;
+  }
+}
+@media (max-width: 640px) {
+  .ep-savebar { gap: 0.5rem; }
+  .ep-savebar > button { flex: 1 1 0; justify-content: center; min-height: 2.75rem; padding-left: 0.5rem !important; padding-right: 0.5rem !important; }
+  .ep-savebar > button:last-child { flex: 1.4 1 0; }
+}
+
+/* ── Campos de data/hora nativos: o seletor segue o tema da app ───────── */
+:root input[type="date"], :root input[type="time"], :root input[type="datetime-local"] {
+  color-scheme: light;
+  accent-color: var(--wis-blue);
+}
+.dark input[type="date"], .dark input[type="time"], .dark input[type="datetime-local"] {
+  color-scheme: dark;
+}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.12s;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+/* ── Campo de data/hora da app (DateField / TimeField) ─────────────────── */
+.wis-field {
+  min-height: 2.4rem;
+  background: var(--wis-surface);
+  border-color: var(--wis-border-strong);
+  color: var(--wis-text);
+  cursor: pointer;
+}
+.wis-field:hover { border-color: color-mix(in srgb, var(--wis-blue) 45%, var(--wis-border-strong)); }
+.wis-field:focus-visible,
+.wis-field[data-state="open"] {
+  outline: none;
+  border-color: var(--wis-blue);
+  box-shadow: 0 0 0 3px var(--wis-blue-soft);
+}
+.wis-field[aria-invalid="true"] { border-color: var(--wis-danger); }
+.wis-field:disabled { cursor: not-allowed; background: var(--wis-surface-2); color: var(--wis-text-3); }
+
+/* ── Detalhe do evento: barra do topo e ações ─────────────────────────── */
+.ev-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+.ev-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (max-width: 640px) {
+  /* No telemóvel: "← Eventos" em cima e as ações numa grelha 2×2 */
+  .ev-topbar { flex-direction: column; align-items: stretch; gap: 0.875rem; margin-bottom: 1.25rem; }
+  .ev-topbar > button:first-child { align-self: flex-start; }
+  .ev-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .ev-actions > button {
+    width: 100%;
+    justify-content: center;
+    min-height: 2.75rem;
+    border-radius: 0.75rem !important;
+    padding: 0.5rem 0.625rem !important;
+    font-size: 0.8rem !important;
+    line-height: 1.15;
+    text-align: center;
+  }
+}

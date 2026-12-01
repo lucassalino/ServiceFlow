@@ -78,7 +78,7 @@ export function SongDetailPanel({ song, ministryName, ministryIcon, eventNote, o
                     padding: '0.375rem 0.875rem',
                     fontSize: '0.775rem', fontWeight: 500,
                     background: 'var(--wis-danger-bg)',
-                    border: '1px solid #f5c9cb',
+                    border: '1px solid var(--wis-danger-border)',
                     borderRadius: '0.5rem',
                     color: 'var(--wis-danger)', cursor: 'pointer',
                     transition: 'background 0.12s',
@@ -150,7 +150,7 @@ export function SongDetailPanel({ song, ministryName, ministryIcon, eventNote, o
         {/* ── Observação deste evento ──────────────── */}
         {eventNote && (
           <div style={{
-            background: 'var(--wis-warning-bg)', border: '1px solid #f3ddb6',
+            background: 'var(--wis-warning-bg)', border: '1px solid var(--wis-warning-border)',
             borderRadius: '0.875rem', padding: '1rem 1.25rem', marginBottom: '1.75rem',
           }}>
             <p style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--wis-warning)', marginBottom: '0.4rem' }}>

@@ -124,7 +124,7 @@ export function FamilySchedulingHints({ familyLinks, membersByMinistry, ministry
         <div key={`${w.aName}-${w.bName}-${i}`} style={{
           display: 'flex', alignItems: 'center', gap: '0.6rem',
           padding: '0.6rem 0.85rem', borderRadius: '0.625rem',
-          background: 'var(--wis-warning-bg)', border: '1px solid #f3ddb6',
+          background: 'var(--wis-warning-bg)', border: '1px solid var(--wis-warning-border)',
         }}>
           <AlertTriangle style={{ width: '0.9rem', height: '0.9rem', color: 'var(--wis-warning)', flexShrink: 0 }} />
           <span style={{ fontSize: '0.82rem', color: 'var(--wis-text)' }}>

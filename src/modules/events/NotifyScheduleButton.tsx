@@ -225,7 +225,7 @@ export function NotifyScheduleButton({ event, orgName }: Props) {
                   className="gap-1.5"
                   style={remaining.length === 0
                     ? { background: 'var(--wis-surface-4)', color: 'var(--wis-text-2)' }
-                    : { background: '#25D366', color: 'var(--wis-text)' }}
+                    : { background: '#25D366', color: '#052e16' }}
                 >
                   <Send className="h-3.5 w-3.5" />
                   {label}

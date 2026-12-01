@@ -82,7 +82,7 @@ export function EmailNotifyDialog({ eventId, open, onOpenChange }: Props) {
         {!configured ? (
           <div style={{
             display: 'flex', gap: '0.625rem', padding: '0.875rem 1rem', borderRadius: '0.75rem',
-            background: 'var(--wis-warning-bg)', border: '1px solid #f3ddb6',
+            background: 'var(--wis-warning-bg)', border: '1px solid var(--wis-warning-border)',
           }}>
             <AlertTriangle style={{ width: '1rem', height: '1rem', color: 'var(--wis-warning)', flexShrink: 0, marginTop: '0.1rem' }} />
             <p style={{ fontSize: '0.82rem', color: 'var(--wis-text)', margin: 0, lineHeight: 1.6 }}>

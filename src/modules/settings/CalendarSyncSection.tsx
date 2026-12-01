@@ -113,7 +113,7 @@ export function CalendarSyncSection({ orgId }: { orgId: string }) {
           {/* Aviso de privacidade — consentimento informado */}
           <div style={{
             display: 'flex', gap: '0.625rem', padding: '0.75rem 0.875rem', borderRadius: '0.625rem',
-            background: 'var(--wis-warning-bg)', border: '1px solid #f3ddb6',
+            background: 'var(--wis-warning-bg)', border: '1px solid var(--wis-warning-border)',
           }}>
             <ShieldAlert style={{ width: '0.9rem', height: '0.9rem', color: 'var(--wis-warning)', flexShrink: 0, marginTop: '0.1rem' }} />
             <p style={{ fontSize: '0.75rem', color: 'var(--wis-text-2)', margin: 0, lineHeight: 1.6 }}>

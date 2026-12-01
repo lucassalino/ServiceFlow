@@ -81,7 +81,7 @@ export function DowngradeLockScreen({ orgId }: Props) {
             display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
             padding: '0.45rem 0.8rem', borderRadius: '0.5rem',
             background: 'var(--wis-warning-bg)', color: 'var(--wis-warning)',
-            border: '1px solid #f3ddb6', cursor: 'pointer',
+            border: '1px solid var(--wis-warning-border)', cursor: 'pointer',
             fontSize: '0.78rem', fontWeight: 700,
           }}
         >
