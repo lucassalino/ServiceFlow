@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { logEventActivity } from '@/lib/activity-log';
 import { formatDate, formatTime } from '@/lib/utils';
+import { sendPushToUsers } from '@/lib/web-push';
 import type { Event } from '@/types/models';
 
 /** IDs dos eventos onde o utilizador está escalado (usado nas regras de visibilidade). */
@@ -66,7 +67,38 @@ export async function createEventAction(orgId: string, payload: EventPayload): P
   if (error) throw new Error(error.message);
   const created = data as Event;
   await logEventActivity(supabase, orgId, created.id, user.id, ['criou o evento']);
+  if (created.is_published) await notifyNewEvent(supabase, orgId, created, user.id);
   return created;
+}
+
+/**
+ * Evento criado já publicado: avisa todos os membros da organização no sino
+ * e por push. Nunca lança — falhar o aviso não pode desfazer a criação.
+ */
+async function notifyNewEvent(
+  client: Awaited<ReturnType<typeof createClient>>,
+  orgId: string, event: Event, creatorId: string,
+) {
+  try {
+    const { data: members } = await client
+      .from('organization_members').select('user_id').eq('org_id', orgId);
+    const userIds = [...new Set((members ?? []).map((m: { user_id: string }) => m.user_id))]
+      .filter((id) => id !== creatorId);
+    if (userIds.length === 0) return;
+    const when = `${formatDate(event.date)}${event.time ? ` às ${formatTime(event.time)}` : ''}`;
+    const message = `Novo evento: "${event.name}" — ${when}.`;
+    const { error } = await client.from('notifications')
+      .insert(userIds.map((user_id) => ({ user_id, event_id: event.id, message })));
+    if (error) { console.error('[notify] novo evento', error.message); return; }
+    await sendPushToUsers(userIds, {
+      title: 'Novo evento',
+      body: message,
+      url: `/${orgId}/events?event=${event.id}`,
+      tag: `event-${event.id}`,
+    });
+  } catch (e) {
+    console.error('[notify] novo evento', e);
+  }
 }
 
 export async function updateEventAction(id: string, payload: EventPayload): Promise<void> {

@@ -47,7 +47,6 @@ export function NotifyScheduleButton({ event, orgName }: Props) {
         return;
       }
       setSentTo(new Set());
-      setAppNotified(false);
       // Só pré-seleciona quem tem telemóvel — sem número não há para onde enviar.
       setSelectedIds(new Set(contacts.filter((c) => c.phone).map((c) => c.userId)));
       setWhatsappContacts(contacts);
@@ -59,8 +58,15 @@ export function NotifyScheduleButton({ event, orgName }: Props) {
   // Cria a notificação dentro da app (sino) — ação manual e separada do WhatsApp.
   async function handleNotifyApp() {
     try {
+      if (!event.is_published) {
+        await publishEvent.mutateAsync({ id: event.id, publish: true });
+      }
       const result = await notifySchedules.mutateAsync({ eventId: event.id, eventName: event.name });
       setAppNotified(true);
+      if (result.notified === 0) {
+        toast.info('Ainda não há pessoas escaladas para notificar.');
+        return;
+      }
       toast.success(`${result.notified} ${result.notified === 1 ? 'pessoa notificada' : 'pessoas notificadas'} na app.`, {
         description: result.push?.devices
           ? `Telemóvel: ${result.push.sent} de ${result.push.devices} ${result.push.devices === 1 ? 'dispositivo' : 'dispositivos'}.`
@@ -105,28 +111,34 @@ export function NotifyScheduleButton({ event, orgName }: Props) {
     setSentTo((prev) => new Set(prev).add(next.userId));
   }
 
+  const btnStyle: React.CSSProperties = {
+    display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
+    padding: '0.375rem 0.875rem',
+    fontSize: '0.775rem', fontWeight: 500,
+    background: 'var(--wis-surface-3)',
+    border: '1px solid var(--wis-border-strong)',
+    borderRadius: '0.5rem',
+    color: 'var(--wis-text)', cursor: 'pointer',
+    transition: 'background 0.12s',
+  };
+  const hover = {
+    onMouseEnter: (e: React.MouseEvent<HTMLButtonElement>) => (e.currentTarget.style.background = 'var(--wis-surface-4)'),
+    onMouseLeave: (e: React.MouseEvent<HTMLButtonElement>) => (e.currentTarget.style.background = 'var(--wis-surface-3)'),
+  };
+  const busy = publishEvent.isPending || notifySchedules.isPending;
+
   return (
     <>
-      <button
-        onClick={handlePublishAndOpenWhatsapp}
-        disabled={publishEvent.isPending}
-        style={{
-          display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
-          padding: '0.375rem 0.875rem',
-          fontSize: '0.775rem', fontWeight: 500,
-          background: 'var(--wis-surface-3)',
-          border: '1px solid var(--wis-border-strong)',
-          borderRadius: '0.5rem',
-          color: 'var(--wis-text)', cursor: 'pointer',
-          transition: 'background 0.12s',
-        }}
-        onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--wis-surface-4)')}
-        onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--wis-surface-3)')}
-      >
+      <button onClick={handleNotifyApp} disabled={busy} style={btnStyle} {...hover}
+        title={event.is_published ? 'Avisar os escalados no sino da app e no telemóvel' : 'Publicar o evento e avisar os escalados na app'}>
+        <Bell style={{ width: '0.875rem', height: '0.875rem' }} />
+        {notifySchedules.isPending ? 'A notificar…' : appNotified ? 'Notificado na app' : 'Notificar na app'}
+      </button>
+
+      <button onClick={handlePublishAndOpenWhatsapp} disabled={busy} style={btnStyle} {...hover}
+        title="Enviar a mensagem da escala por WhatsApp, pessoa a pessoa">
         <Send style={{ width: '0.875rem', height: '0.875rem' }} />
-        {publishEvent.isPending
-          ? 'A publicar…'
-          : event.is_published ? 'Notificar por WhatsApp' : 'Publicar e notificar'}
+        {publishEvent.isPending ? 'A publicar…' : 'Notificar por WhatsApp'}
       </button>
 
       {/* WhatsApp — notificar escalados */}
@@ -141,18 +153,6 @@ export function NotifyScheduleButton({ event, orgName }: Props) {
           </p>
 
           <div className="flex flex-wrap gap-2 self-start">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleNotifyApp}
-              disabled={notifySchedules.isPending || appNotified}
-              className="gap-1.5"
-            >
-              <Bell className="h-3.5 w-3.5" />
-              {appNotified ? 'Notificado na app' : notifySchedules.isPending ? 'A notificar…' : 'Notificar na app'}
-            </Button>
-
             <Button
               type="button"
               variant="outline"

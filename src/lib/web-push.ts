@@ -101,19 +101,37 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
   const publicKey = VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY?.trim();
   if (userIds.length === 0) return { devices: 0, sent: 0 };
-  if (!privateKey) return { devices: 0, sent: 0, error: 'VAPID_PRIVATE_KEY não configurada no servidor' };
-  let firstError: string | undefined;
 
+  // Tabela das migrações 057/058 — ainda não está nos tipos gerados.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let admin: any;
+  let subs: SubscriptionRow[] = [];
   try {
-    // Tabela da migração 057 — ainda não está nos tipos gerados.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const admin: any = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+    admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
     const { data } = await admin.from('push_subscriptions')
       .select('id, endpoint, p256dh, auth').in('user_id', userIds);
-    const subs = (data ?? []) as SubscriptionRow[];
-    const body = enc.encode(JSON.stringify(payload));
+    subs = (data ?? []) as SubscriptionRow[];
+  } catch (e) {
+    console.error('[push] erro a ler inscrições', e);
+    return { devices: 0, sent: 0, error: e instanceof Error ? e.message : String(e) };
+  }
+  if (subs.length === 0) return { devices: 0, sent: 0 };
 
-    const results = await Promise.allSettled(subs.map(async (s) => {
+  // O motivo da falha fica gravado na inscrição para diagnóstico.
+  const recordError = (ids: string[], error: string) =>
+    admin.from('push_subscriptions')
+      .update({ last_error: error.slice(0, 500), last_error_at: new Date().toISOString() })
+      .in('id', ids).then(() => undefined, () => undefined);
+
+  if (!privateKey) {
+    const error = 'VAPID_PRIVATE_KEY não configurada no servidor';
+    await recordError(subs.map((s) => s.id), error);
+    return { devices: subs.length, sent: 0, error };
+  }
+
+  const body = enc.encode(JSON.stringify(payload));
+  const results = await Promise.all(subs.map(async (s): Promise<string | null> => {
+    try {
       const res = await fetch(s.endpoint, {
         method: 'POST',
         headers: {
@@ -127,28 +145,26 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
       });
       if (res.status === 404 || res.status === 410) {
         await admin.from('push_subscriptions').delete().eq('id', s.id);
-        firstError ??= 'inscrição expirada — ativa de novo no dispositivo';
-        return false;
+        return 'inscrição expirada — ativa de novo no dispositivo';
       }
       if (!res.ok) {
         const text = await res.text().catch(() => '');
-        console.error('[push] falhou', res.status, text);
-        firstError ??= `${new URL(s.endpoint).host} respondeu ${res.status} ${text.slice(0, 120)}`.trim();
-        return false;
+        return `${new URL(s.endpoint).host} respondeu ${res.status} ${text.slice(0, 200)}`.trim();
       }
-      return true;
-    }));
-    const sent = results.filter((r) => r.status === 'fulfilled' && r.value).length;
-    for (const r of results) {
-      if (r.status === 'rejected') firstError ??= String((r.reason as Error)?.message ?? r.reason);
+      await admin.from('push_subscriptions')
+        .update({ last_used_at: new Date().toISOString(), last_error: null }).eq('id', s.id);
+      return null;
+    } catch (e) {
+      return `erro no servidor: ${e instanceof Error ? `${e.name}: ${e.message}` : String(e)}`;
     }
-    if (sent > 0) {
-      await admin.from('push_subscriptions').update({ last_used_at: new Date().toISOString() })
-        .in('id', subs.map((s) => s.id));
-    }
-    return { devices: subs.length, sent, error: sent < subs.length ? firstError : undefined };
-  } catch (e) {
-    console.error('[push] erro', e);
-    return { devices: 0, sent: 0, error: e instanceof Error ? e.message : String(e) };
-  }
+  }));
+
+  const failed = subs.filter((_, i) => results[i]);
+  await Promise.all(failed.map((s) => recordError([s.id], results[subs.indexOf(s)]!)));
+  if (failed.length) console.error('[push] falhas', results.filter(Boolean));
+  return {
+    devices: subs.length,
+    sent: subs.length - failed.length,
+    error: results.find(Boolean) ?? undefined,
+  };
 }
