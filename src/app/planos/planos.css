@@ -213,7 +213,7 @@
 
 .wis-hero-section {
   position: relative;
-  padding-block: 0.5rem clamp(3.5rem, 7vw, 6rem);
+  padding-block: 2rem clamp(3.5rem, 7vw, 6rem);
   background:
     radial-gradient(60% 50% at 80% 10%, rgba(20, 92, 255, 0.28) 0%, transparent 65%),
     radial-gradient(45% 45% at 5% 90%, rgba(20, 112, 128, 0.22) 0%, transparent 70%),
