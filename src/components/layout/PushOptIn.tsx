@@ -5,7 +5,7 @@ import { BellRing, BellOff, Share, PlusSquare, Smartphone } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
-  getPushState, subscribeToPush, unsubscribeFromPush, type PushState,
+  getPushState, subscribeToPush, unsubscribeFromPush, isIOS, type PushState,
 } from '@/lib/push-client';
 import { savePushSubscriptionAction, deletePushSubscriptionAction } from '@/actions/push';
 import { reportError } from '@/stores/errorDialogStore';
@@ -59,6 +59,7 @@ export function PushOptIn() {
   return (
     <div className="border-t border-[color:var(--wis-border)] bg-[color:var(--wis-surface-2)] px-4 py-3 text-xs">
       {state === 'on' && (
+        <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <BellRing className="h-3.5 w-3.5 text-[color:var(--wis-blue)]" /> Notificações no telemóvel ativas
@@ -66,6 +67,13 @@ export function PushOptIn() {
           <button onClick={disable} disabled={busy} className="text-muted-foreground underline-offset-2 hover:underline">
             Desativar
           </button>
+        </div>
+          {isIOS() && (
+            <p className="text-[11px] leading-snug text-[color:var(--wis-text-3)]">
+              Não aparecem no iPhone? Em Definições → Notificações → a app, põe
+              <b> Pré-visualizações</b> em <b>Sempre</b>.
+            </p>
+          )}
         </div>
       )}
 

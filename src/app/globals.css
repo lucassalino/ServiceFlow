@@ -151,7 +151,6 @@
     min-height: 0;
   }
   .schedule-main .schedule-detail-pad { padding: 0.25rem 0 1rem !important; }
-  .schedule-main h1 { font-size: 1.6rem !important; }
 
   /* Ministério como bloco próprio, linhas de pessoas compactas */
   .sch-ministry {
@@ -1556,25 +1555,26 @@ input[type="date"], input[type="time"] {
    botões estão sempre à mão. Acima da navegação inferior no telemóvel. */
 .ep-savebar {
   position: sticky;
-  bottom: 1rem;
+  bottom: 0;
   z-index: 30;
-  margin-top: 2.5rem;
-  pointer-events: none; /* só o cartão recebe cliques */
+  margin-top: auto;          /* conteúdo curto: a barra desce até ao rodapé */
+  padding-top: 2rem;
+  margin-left: -3rem;        /* ocupa a largura toda da coluna (anula o padding do .ep-content) */
+  margin-right: -3rem;
 }
 .ep-dock {
-  pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.625rem 0.625rem 0.625rem 1.125rem;
-  border-radius: 1.125rem;
-  border: 1px solid var(--wis-border-strong);
-  background: color-mix(in srgb, var(--wis-surface) 86%, transparent);
+  padding: 0.75rem 3rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--wis-border-strong);
+  background: color-mix(in srgb, var(--wis-surface) 88%, transparent);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
 }
+/* O formulário ocupa a altura toda para a barra ficar no rodapé */
+.ep-content { display: flex; flex-direction: column; padding-bottom: 0 !important; }
 .ep-dock-progress { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
 .ep-dock-step { font-size: 0.78rem; font-weight: 600; color: var(--wis-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ep-dock-track { display: block; width: 9rem; height: 4px; border-radius: 9999px; background: var(--wis-surface-3); overflow: hidden; }
@@ -1597,10 +1597,12 @@ input[type="date"], input[type="time"] {
 @media (max-width: 640px) { .ep-dock-cancel-icon { display: block; } }
 
 @media (max-width: 1023px) {
-  .ep-savebar { bottom: calc(4rem + env(safe-area-inset-bottom, 0px) + 0.625rem); }
+  /* Acima da navegação inferior; a coluna tem 1.1rem de padding no telemóvel */
+  .ep-savebar { bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
+  .ep-dock { padding-bottom: 0.75rem; }
 }
 @media (max-width: 640px) {
-  .ep-dock { padding: 0.5rem; gap: 0.5rem; border-radius: 1rem; }
+  .ep-dock { padding: 0.625rem 1.1rem; gap: 0.5rem; }
   .ep-dock-progress { display: none; }
   .ep-dock-actions { width: 100%; }
   .ep-dock-actions > .ep-dock-btn { flex: 1 1 0; padding: 0 0.75rem; }
@@ -1675,4 +1677,26 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
     line-height: 1.15;
     text-align: center;
   }
+}
+@media (max-width: 767px) {
+  .ep-savebar { margin-left: -1.1rem; margin-right: -1.1rem; }
+  .ep-dock { padding-left: 1.1rem; padding-right: 1.1rem; }
+}
+
+/* ── Escalas: cabeçalho do evento ─────────────────────────────────────── */
+.sch-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  padding-bottom: 1.25rem; margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--wis-border);
+}
+.sch-head-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--wis-text); }
+.sch-head-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: 0.6rem; font-size: 0.85rem; color: var(--wis-text-3); }
+.sch-head-meta > span { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 0; }
+.sch-head-meta svg { width: 0.85rem; height: 0.85rem; flex-shrink: 0; }
+.sch-head-loc { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sch-head-add { flex-shrink: 0; }
+@media (max-width: 767px) {
+  .sch-head { flex-direction: column; align-items: stretch; gap: 1rem; padding-bottom: 1rem; }
+  .sch-head-title { font-size: 1.6rem; }
+  .sch-head-add { width: 100%; justify-content: center; min-height: 2.75rem; }
 }

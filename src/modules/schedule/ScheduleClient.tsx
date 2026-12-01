@@ -795,36 +795,27 @@ export function ScheduleClient({ orgId }: Props) {
             </button>
 
             {/* Event header */}
-            <div className="schedule-event-header" style={{
-              display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem',
-              paddingBottom: '1.25rem', marginBottom: '1.5rem',
-              borderBottom: '1px solid var(--wis-border)',
-            }}>
-              <div style={{ minWidth: 0 }}>
-                <p style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--wis-text-3)', marginBottom: '0.25rem' }}>
-                  Escala
-                </p>
-                <h1 style={{ fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--wis-text)', lineHeight: 1.1 }}>
-                  {selectedEvent.name}
-                </h1>
-                <p style={{ fontSize: '0.875rem', color: 'var(--wis-text-3)', marginTop: '0.375rem' }}>
-                  {formatDate(selectedEvent.date)}
-                  {selectedEvent.time && ` · ${selectedEvent.time.slice(0, 5)}`}
-                  {selectedEvent.location && ` · ${selectedEvent.location}`}
-                </p>
+            <div className="sch-head">
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                  <span className="wis-eyebrow" style={{ margin: 0 }}>Escala</span>
+                  <DarkBadge color={selectedEvent.is_published ? 'var(--wis-success)' : undefined}>
+                    {selectedEvent.is_published ? 'Publicado' : 'Rascunho'}
+                  </DarkBadge>
+                </div>
+                <h1 className="sch-head-title">{selectedEvent.name}</h1>
+                <div className="sch-head-meta">
+                  <span><CalendarDays />{formatDate(selectedEvent.date)}</span>
+                  {selectedEvent.time && <span><Clock />{formatTime(selectedEvent.time)}</span>}
+                  {selectedEvent.location && <span className="sch-head-loc"><MapPin />{selectedEvent.location}</span>}
+                </div>
               </div>
-
-              <div className="schedule-event-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                <DarkBadge color={selectedEvent.is_published ? 'var(--wis-success)' : undefined}>
-                  {selectedEvent.is_published ? 'Publicado' : 'Rascunho'}
-                </DarkBadge>
-                {isAdmin && eventMinistries.length > 0 && (
-                  <button onClick={() => setAddMinistryOpen(true)} className="dark-primary-btn">
-                    <Plus style={{ width: '0.875rem', height: '0.875rem' }} />
-                    Ministério
-                  </button>
-                )}
-              </div>
+              {isAdmin && eventMinistries.length > 0 && (
+                <button onClick={() => setAddMinistryOpen(true)} className="dark-primary-btn sch-head-add">
+                  <Plus style={{ width: '0.875rem', height: '0.875rem' }} />
+                  Adicionar ministério
+                </button>
+              )}
             </div>
 
             {/* Ministry slots */}
