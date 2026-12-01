@@ -89,10 +89,20 @@ interface SubscriptionRow { id: string; endpoint: string; p256dh: string; auth: 
  * falha de push não pode impedir a ação que o originou. Assinaturas que o
  * serviço de push dá como expiradas (404/410) são apagadas.
  */
-export async function sendPushToUsers(userIds: string[], payload: PushPayload): Promise<number> {
+export interface PushResult {
+  /** Dispositivos inscritos dos destinatários. */
+  devices: number;
+  sent: number;
+  /** Primeiro motivo de falha, para mostrar a quem notificou. */
+  error?: string;
+}
+
+export async function sendPushToUsers(userIds: string[], payload: PushPayload): Promise<PushResult> {
   const publicKey = VAPID_PUBLIC_KEY;
-  const privateKey = process.env.VAPID_PRIVATE_KEY;
-  if (!publicKey || !privateKey || userIds.length === 0) return 0;
+  const privateKey = process.env.VAPID_PRIVATE_KEY?.trim();
+  if (userIds.length === 0) return { devices: 0, sent: 0 };
+  if (!privateKey) return { devices: 0, sent: 0, error: 'VAPID_PRIVATE_KEY não configurada no servidor' };
+  let firstError: string | undefined;
 
   try {
     // Tabela da migração 057 — ainda não está nos tipos gerados.
@@ -117,22 +127,28 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
       });
       if (res.status === 404 || res.status === 410) {
         await admin.from('push_subscriptions').delete().eq('id', s.id);
+        firstError ??= 'inscrição expirada — ativa de novo no dispositivo';
         return false;
       }
       if (!res.ok) {
-        console.error('[push] falhou', res.status, await res.text().catch(() => ''));
+        const text = await res.text().catch(() => '');
+        console.error('[push] falhou', res.status, text);
+        firstError ??= `${new URL(s.endpoint).host} respondeu ${res.status} ${text.slice(0, 120)}`.trim();
         return false;
       }
       return true;
     }));
     const sent = results.filter((r) => r.status === 'fulfilled' && r.value).length;
+    for (const r of results) {
+      if (r.status === 'rejected') firstError ??= String((r.reason as Error)?.message ?? r.reason);
+    }
     if (sent > 0) {
       await admin.from('push_subscriptions').update({ last_used_at: new Date().toISOString() })
         .in('id', subs.map((s) => s.id));
     }
-    return sent;
+    return { devices: subs.length, sent, error: sent < subs.length ? firstError : undefined };
   } catch (e) {
     console.error('[push] erro', e);
-    return 0;
+    return { devices: 0, sent: 0, error: e instanceof Error ? e.message : String(e) };
   }
 }

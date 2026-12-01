@@ -57,7 +57,7 @@ export function PushOptIn() {
   if (state === 'loading' || state === 'unsupported') return null;
 
   return (
-    <div className="border-t px-3 py-2.5 text-xs">
+    <div className="border-t border-border/60 bg-muted/30 px-4 py-3 text-xs">
       {state === 'on' && (
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-muted-foreground">
@@ -72,7 +72,7 @@ export function PushOptIn() {
       {state === 'off' && (
         <div className="space-y-2">
           <p className="text-muted-foreground">Recebe as escalas no telemóvel, mesmo com a app fechada.</p>
-          <Button size="sm" className="h-7 w-full" onClick={enable} disabled={busy}>
+          <Button size="sm" className="h-8 w-full rounded-xl" onClick={enable} disabled={busy}>
             <BellRing className="mr-1.5 h-3.5 w-3.5" /> Ativar notificações
           </Button>
         </div>

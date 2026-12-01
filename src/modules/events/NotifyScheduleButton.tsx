@@ -61,7 +61,12 @@ export function NotifyScheduleButton({ event, orgName }: Props) {
     try {
       const result = await notifySchedules.mutateAsync({ eventId: event.id, eventName: event.name });
       setAppNotified(true);
-      toast.success(`${result.notified} ${result.notified === 1 ? 'pessoa notificada' : 'pessoas notificadas'} na app.`);
+      toast.success(`${result.notified} ${result.notified === 1 ? 'pessoa notificada' : 'pessoas notificadas'} na app.`, {
+        description: result.push?.devices
+          ? `Telemóvel: ${result.push.sent} de ${result.push.devices} ${result.push.devices === 1 ? 'dispositivo' : 'dispositivos'}.`
+          : 'Ninguém destes tem as notificações do telemóvel ativas.',
+      });
+      if (result.push?.error) toast.warning('Push no telemóvel falhou', { description: result.push.error, duration: 15000 });
     } catch (e: unknown) {
       reportError(e, 'Erro ao notificar');
     }

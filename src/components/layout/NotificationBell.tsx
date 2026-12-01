@@ -46,43 +46,44 @@ export function NotificationBell({ orgId }: { orgId: string }) {
 
   function renderItem(n: AppNotification) {
     const content = (
-      <div
-        className={`flex items-start gap-2.5 px-3 py-2.5 transition-colors hover:bg-accent ${
-          !n.is_read ? 'bg-accent/40' : ''
-        }`}
-      >
-        <CalendarDays className="mt-0.5 h-4 w-4 flex-shrink-0 text-muted-foreground" />
+      <div className="group flex items-start gap-3 rounded-xl px-2.5 py-2.5 transition-colors hover:bg-accent/60">
+        <span
+          className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${
+            n.is_read ? 'bg-muted text-muted-foreground' : 'bg-primary/15 text-primary'
+          }`}
+        >
+          <CalendarDays className="h-4 w-4" />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className={`text-sm leading-snug ${!n.is_read ? 'font-medium' : ''}`}>{n.message}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {n.event ? `${n.event.name} · ${formatDate(n.event.date)} · ` : ''}
-            {timeAgo(n.sent_at)}
+          <p className={`line-clamp-2 text-[13px] leading-snug ${n.is_read ? 'text-muted-foreground' : 'font-medium text-foreground'}`}>
+            {n.message}
+          </p>
+          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            {n.event && <span>{formatDate(n.event.date)}</span>}
+            {n.event && <span aria-hidden>·</span>}
+            <span>{timeAgo(n.sent_at)}</span>
           </p>
         </div>
-        {!n.is_read && (
-          <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary" />
-        )}
+        {!n.is_read && <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-primary" aria-label="Por ler" />}
       </div>
     );
     return n.event_id ? (
-      <Link
-        key={n.id}
-        href={`/${orgId}/schedule?event=${n.event_id}`}
-        onClick={() => handleOpenNotification(n)}
-        className="block"
-      >
+      <Link key={n.id} href={`/${orgId}/schedule?event=${n.event_id}`} onClick={() => handleOpenNotification(n)} className="block">
         {content}
       </Link>
     ) : (
-      <button
-        key={n.id}
-        onClick={() => handleOpenNotification(n)}
-        className="block w-full text-left"
-      >
+      <button key={n.id} onClick={() => handleOpenNotification(n)} className="block w-full text-left">
         {content}
       </button>
     );
   }
+
+  const section = (label: string, items: AppNotification[]) => items.length > 0 && (
+    <div className="px-1.5 pb-1">
+      <p className="px-2.5 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/80">{label}</p>
+      {items.map(renderItem)}
+    </div>
+  );
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -96,41 +97,47 @@ export function NotificationBell({ orgId }: { orgId: string }) {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-80">
-        <div className="flex items-center justify-between border-b px-3 py-2.5">
-          <p className="text-sm font-semibold">Notificações</p>
+      <PopoverContent
+        align="end"
+        collisionPadding={12}
+        className="w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border-border/60 bg-card p-0 shadow-2xl"
+      >
+        <div className="flex items-center justify-between px-4 pb-2 pt-3.5">
+          <div className="flex items-center gap-2">
+            <p className="text-[15px] font-semibold">Notificações</p>
+            {unreadCount > 0 && (
+              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                {unreadCount} {unreadCount === 1 ? 'nova' : 'novas'}
+              </span>
+            )}
+          </div>
           {unreadCount > 0 && (
             <button
               onClick={() => markAllRead.mutate()}
               disabled={markAllRead.isPending}
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              title="Marcar todas como lidas"
+              className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
             >
-              <CheckCheck className="h-3 w-3" />
-              Marcar todas como lidas
+              <CheckCheck className="h-3.5 w-3.5" />
+              Ler todas
             </button>
           )}
         </div>
-        <ScrollArea className="max-h-80">
+        <ScrollArea className="max-h-[min(26rem,60vh)]">
           {isLoading ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">A carregar…</p>
+            <p className="px-4 py-10 text-center text-sm text-muted-foreground">A carregar…</p>
           ) : notifications.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-              Sem notificações por agora.
-            </p>
+            <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+                <Bell className="h-5 w-5" />
+              </span>
+              <p className="text-sm font-medium">Tudo em dia</p>
+              <p className="text-xs text-muted-foreground">Quando fores escalado(a), aparece aqui.</p>
+            </div>
           ) : (
-            <div>
-              {unread.length > 0 && (
-                <>
-                  <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Novas</p>
-                  <div className="divide-y">{unread.map(renderItem)}</div>
-                </>
-              )}
-              {read.length > 0 && (
-                <>
-                  <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Anteriores</p>
-                  <div className="divide-y">{read.map(renderItem)}</div>
-                </>
-              )}
+            <div className="pb-1.5">
+              {section('Novas', unread)}
+              {section('Anteriores', read)}
             </div>
           )}
         </ScrollArea>
