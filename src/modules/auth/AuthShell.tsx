@@ -54,6 +54,7 @@ export function AuthShell({ initialMode }: { initialMode: Mode }) {
       <section ref={loginRef} className="auth-pane auth-pane-login" aria-hidden={mode !== 'login'}>
         <div className="auth-form-wrap">
           <MobileBrand />
+          <p className="auth-eyebrow">Entrar</p>
           <h1 className="auth-title">Que bom ver você de novo</h1>
           <p className="auth-lead">Entre com o e-mail que você usou no convite da sua igreja.</p>
           <LoginForm forgotPasswordHref="/forgot-password" />
@@ -68,6 +69,7 @@ export function AuthShell({ initialMode }: { initialMode: Mode }) {
       <section ref={registerRef} className="auth-pane auth-pane-register" aria-hidden={mode !== 'register'}>
         <div className="auth-form-wrap">
           <MobileBrand />
+          <p className="auth-eyebrow">Novo por aqui</p>
           <h1 className="auth-title">Criar conta</h1>
           <p className="auth-lead">Comece grátis. Você convida sua equipe logo depois.</p>
           <RegisterForm />
@@ -101,12 +103,6 @@ export function AuthShell({ initialMode }: { initialMode: Mode }) {
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
                 </span>
                 <span><b>Nova escala</b><small>Culto Dominical · Dom 10:00</small></span>
-              </div>
-              <div className="auth-chip auth-chip-bottom">
-                <span className="auth-chip-icon" style={{ background: '#22c55e' }}>
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-                </span>
-                <span><b>Ana Ribeiro confirmou</b><small>Louvor · Ministro (Vocal)</small></span>
               </div>
             </div>
           </div>

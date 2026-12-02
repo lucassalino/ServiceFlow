@@ -2026,3 +2026,45 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
   height: 1.05rem !important; width: 1.05rem !important; padding: 0 !important;
   accent-color: #5b8cff; border-radius: 0.3rem !important; cursor: pointer;
 }
+
+/* ── Lado do formulário: luz suave a partir da diagonal ───────────────── */
+.auth-pane { isolation: isolate; }
+.auth-pane::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+}
+.auth-pane-login::before {
+  background:
+    radial-gradient(60% 55% at 0% 45%, rgba(91,140,255,0.10) 0%, transparent 70%),
+    radial-gradient(40% 40% at 100% 100%, rgba(15,92,110,0.10) 0%, transparent 70%);
+}
+.auth-pane-register::before {
+  background:
+    radial-gradient(60% 55% at 100% 45%, rgba(91,140,255,0.10) 0%, transparent 70%),
+    radial-gradient(40% 40% at 0% 100%, rgba(15,92,110,0.10) 0%, transparent 70%);
+}
+.auth-eyebrow {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+  color: #5b8cff; margin-bottom: 0.6rem;
+}
+.auth-split .auth-title { font-size: 2rem; }
+.auth-split .auth-lead { max-width: 21rem; }
+
+/* Campos: o mesmo fundo com ou sem preenchimento automático do browser */
+.auth-split input:-webkit-autofill,
+.auth-split input:-webkit-autofill:hover,
+.auth-split input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff !important;
+  -webkit-box-shadow: 0 0 0 100px #101218 inset !important;
+  box-shadow: 0 0 0 100px #101218 inset !important;
+  caret-color: #fff;
+  transition: background-color 9999s ease-out 0s;
+}
+.auth-split input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 100px #101218 inset, 0 0 0 3px rgba(91,140,255,0.18) !important;
+          box-shadow: 0 0 0 100px #101218 inset, 0 0 0 3px rgba(91,140,255,0.18) !important;
+}
+.auth-split input:hover:not(:focus) { border-color: rgba(255,255,255,0.2) !important; }
+.auth-split input[type="password"] { letter-spacing: 0.08em; }
+.auth-split input[type="password"]::placeholder { letter-spacing: normal; }
+.auth-split .auth-title { font-size: 1.85rem; text-wrap: balance; }
+.auth-shell .auth-form-wrap { max-width: 24rem; }
