@@ -7,14 +7,12 @@ import { RegisterForm } from './RegisterForm';
 
 type Mode = 'login' | 'register';
 
-const COPY: Record<Mode, { title: string; sub: string }> = {
+const COPY: Record<Mode, { title: string }> = {
   login: {
     title: 'Chega de fechar a escala no sábado.',
-    sub: 'Gerencie equipes, repertório e eventos em um só lugar — sem mensagens perdidas nem dúvidas de última hora.',
   },
   register: {
     title: 'Sua igreja organizada a partir de hoje.',
-    sub: 'Crie a conta, convide a equipe e publique a primeira escala em poucos minutos.',
   },
 };
 
@@ -54,30 +52,24 @@ export function AuthShell({ initialMode }: { initialMode: Mode }) {
       <section ref={loginRef} className="auth-pane auth-pane-login" aria-hidden={mode !== 'login'}>
         <div className="auth-form-wrap">
           <MobileBrand />
-          <p className="auth-eyebrow">Entrar</p>
-          <h1 className="auth-title">Que bom ver você de novo</h1>
-          <p className="auth-lead">Entre com o e-mail que você usou no convite da sua igreja.</p>
+          <h1 className="auth-title">Entrar</h1>
           <LoginForm forgotPasswordHref="/forgot-password" />
           <p className="auth-switch">
             Ainda não tem conta? <button type="button" onClick={() => go('register')}>Criar conta</button>
           </p>
         </div>
-        <Legal />
       </section>
 
       {/* ── Criar conta (lado esquerdo) ───────────────── */}
       <section ref={registerRef} className="auth-pane auth-pane-register" aria-hidden={mode !== 'register'}>
         <div className="auth-form-wrap">
           <MobileBrand />
-          <p className="auth-eyebrow">Novo por aqui</p>
           <h1 className="auth-title">Criar conta</h1>
-          <p className="auth-lead">Comece grátis. Você convida sua equipe logo depois.</p>
           <RegisterForm />
           <p className="auth-switch">
             Já tem conta? <button type="button" onClick={() => go('login')}>Entrar</button>
           </p>
         </div>
-        <Legal />
       </section>
 
       {/* ── Painel da marca que atravessa o ecrã ───────── */}
@@ -111,7 +103,6 @@ export function AuthShell({ initialMode }: { initialMode: Mode }) {
             {(['login', 'register'] as Mode[]).map((m) => (
               <div key={m} className="auth-blade-copy" data-on={m === mode || undefined}>
                 <p className="auth-side-quote">{COPY[m].title}</p>
-                <p className="auth-side-sub">{COPY[m].sub}</p>
               </div>
             ))}
           </div>
@@ -130,14 +121,3 @@ function MobileBrand() {
   );
 }
 
-function Legal() {
-  return (
-    <footer className="auth-legal">
-      <a href="mailto:support@wis-services.com">Ajuda</a>
-      <span aria-hidden>·</span>
-      <Link href="/privacidade">Privacidade</Link>
-      <span aria-hidden>·</span>
-      <Link href="/termos">Termos</Link>
-    </footer>
-  );
-}

@@ -2068,3 +2068,7 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .auth-split input[type="password"]::placeholder { letter-spacing: normal; }
 .auth-split .auth-title { font-size: 1.85rem; text-wrap: balance; }
 .auth-shell .auth-form-wrap { max-width: 24rem; }
+
+/* Login enxuto: só título, campos e ação */
+.auth-split .auth-title { margin-bottom: 1.75rem; }
+.auth-shell .auth-side-copy { min-height: 6rem; }
