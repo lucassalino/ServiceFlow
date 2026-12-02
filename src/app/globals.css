@@ -1875,3 +1875,97 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .auth-chip-bottom { top: 58%; left: -24%; animation-delay: 0.55s; }
 @keyframes auth-chip-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .auth-chip { animation: none; } }
+
+/* ═══════════════════════════════════════════════
+   AUTH — Entrar / Criar conta com painel diagonal
+   O painel (lâmina) tem 54% da largura e anda de um lado para o outro;
+   a aresta diagonal fica sempre virada para o formulário ativo.
+   ═══════════════════════════════════════════════ */
+.auth-shell {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  height: 100dvh;
+  --blade-w: 54%;
+  --blade-ease: cubic-bezier(0.77, 0, 0.18, 1);
+  --blade-time: 0.85s;
+}
+.auth-pane {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 46%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.5rem 2rem 1.5rem;
+  overflow-y: auto;
+  transition: opacity 0.35s ease, transform 0.6s var(--blade-ease);
+}
+.auth-pane-login { left: 0; }
+.auth-pane-register { right: 0; }
+.auth-shell[data-mode="login"] .auth-pane-register,
+.auth-shell[data-mode="register"] .auth-pane-login { opacity: 0; pointer-events: none; transform: translateY(8px); }
+/* O formulário novo aparece depois de a lâmina passar */
+.auth-shell .auth-pane { transition-delay: 0s; }
+.auth-shell[data-mode="login"] .auth-pane-login,
+.auth-shell[data-mode="register"] .auth-pane-register { transition-delay: 0.35s; }
+
+.auth-blade {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: var(--blade-w);
+  z-index: 2;
+  background: linear-gradient(160deg, #0d3b66 0%, #0b2f4f 45%, #0f5c6e 100%);
+  transition: transform var(--blade-time) var(--blade-ease), clip-path var(--blade-time) var(--blade-ease);
+  will-change: transform;
+}
+/* Entrar: lâmina à direita, aresta diagonal à esquerda */
+.auth-shell[data-mode="login"] .auth-blade {
+  transform: translateX(calc((100% / 54) * 46));
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+}
+/* Criar conta: lâmina à esquerda, aresta diagonal à direita */
+.auth-shell[data-mode="register"] .auth-blade {
+  transform: translateX(0);
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+}
+.auth-blade-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 2.25rem 3rem 3rem;
+  transition: padding var(--blade-time) var(--blade-ease);
+}
+.auth-shell[data-mode="login"] .auth-blade-inner { padding-left: calc(14% + 2rem); }
+.auth-shell[data-mode="register"] .auth-blade-inner { padding-right: calc(14% + 2rem); }
+
+.auth-shell .auth-side-copy { position: relative; min-height: 9.5rem; }
+.auth-blade-copy {
+  position: absolute; inset: 0 auto auto 0;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 0.4s ease, transform 0.5s var(--blade-ease);
+}
+.auth-blade-copy[data-on] { opacity: 1; transform: none; transition-delay: 0.45s; }
+
+.auth-switch button {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: #fff; font-weight: 600; font-size: inherit;
+}
+.auth-switch button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.auth-shell .auth-legal { margin-top: auto; padding-top: 1.5rem; }
+.auth-shell .auth-form-wrap { margin: auto 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-shell { --blade-time: 0.01s; }
+  .auth-pane, .auth-blade-copy { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+}
+
+/* Telemóvel: sem lâmina, só o formulário ativo */
+@media (max-width: 960px) {
+  .auth-shell { height: auto; min-height: 100dvh; overflow: visible; }
+  .auth-blade { display: none; }
+  .auth-pane { position: static; width: 100%; min-height: 100dvh; padding: 2rem 1.25rem 1.25rem; transform: none !important; }
+  .auth-shell[data-mode="login"] .auth-pane-register,
+  .auth-shell[data-mode="register"] .auth-pane-login { display: none; }
+  .auth-shell .auth-form-wrap { margin: 10vh 0 0; }
+}
