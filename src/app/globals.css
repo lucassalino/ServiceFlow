@@ -1765,8 +1765,9 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
   align-items: flex-start;
   padding-top: 2.75rem;
 }
+.auth-side-stage { position: relative; width: min(19rem, 72%); }
 .auth-side-phone img {
-  width: min(19rem, 72%);
+  width: 100%;
   height: auto;
   max-height: 100%;
   object-fit: cover;
@@ -1781,7 +1782,7 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
           mask-image: linear-gradient(#000 70%, transparent);
 }
 .auth-side-copy { position: relative; margin-top: 1.5rem; max-width: 28rem; }
-.auth-side-quote { font-size: clamp(1.6rem, 2.4vw, 2.2rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: #fff; }
+.auth-side-quote { font-size: clamp(1.7rem, 2.6vw, 2.4rem); max-width: 22rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: #fff; }
 .auth-side-sub { margin-top: 0.85rem; font-size: 0.95rem; line-height: 1.5; color: rgba(255,255,255,0.7); }
 
 .auth-main {
@@ -1852,3 +1853,25 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
   .auth-mobile-brand img { width: 1.6rem; height: auto; }
   .auth-legal { margin-top: auto; padding-top: 2rem; }
 }
+
+/* Cartões flutuantes sobre a captura do login */
+.auth-chip {
+  position: absolute;
+  display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+  border-radius: 0.9rem;
+  background: rgba(13, 14, 18, 0.82);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 34px rgba(0,0,0,0.4);
+  white-space: nowrap;
+  animation: auth-chip-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.auth-chip b { display: block; font-size: 0.8rem; font-weight: 700; color: #fff; }
+.auth-chip small { display: block; font-size: 0.7rem; color: rgba(255,255,255,0.6); margin-top: 0.1rem; }
+.auth-chip-icon { width: 1.75rem; height: 1.75rem; border-radius: 0.55rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.auth-chip-top { top: 18%; right: -22%; animation-delay: 0.25s; }
+.auth-chip-bottom { top: 58%; left: -24%; animation-delay: 0.55s; }
+@keyframes auth-chip-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .auth-chip { animation: none; } }
