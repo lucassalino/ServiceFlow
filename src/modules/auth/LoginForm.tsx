@@ -14,8 +14,8 @@ import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 
 const loginSchema = z.object({
-  email: z.string().email('Email inválido'),
-  password: z.string().min(1, 'Escreve a tua password'),
+  email: z.string().email('E-mail inválido'),
+  password: z.string().min(1, 'Digite sua senha'),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
@@ -51,18 +51,18 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
       if (error) {
         // Mensagem junto ao formulário, em português, em vez de um toast em inglês.
         const msg = /invalid login credentials/i.test(error.message)
-          ? 'Email ou password errados. Tenta de novo ou recupera a password.'
+          ? 'E-mail ou senha incorretos. Tente de novo ou recupere sua senha.'
           : /email not confirmed/i.test(error.message)
-            ? 'Ainda não confirmaste o email. Procura a mensagem de confirmação na tua caixa de correio.'
+            ? 'Você ainda não confirmou seu e-mail. Procure a mensagem de confirmação na sua caixa de entrada.'
             : /rate limit|too many/i.test(error.message)
-              ? 'Demasiadas tentativas. Espera um minuto e tenta de novo.'
-              : 'Não foi possível entrar. Verifica os dados e tenta novamente.';
+              ? 'Muitas tentativas. Aguarde um minuto e tente de novo.'
+              : 'Não foi possível entrar. Confira os dados e tente novamente.';
         setAuthError(msg);
         return;
       }
       router.push('/');
     } catch {
-      setAuthError('Sem ligação ao servidor. Verifica a internet e tenta de novo.');
+      setAuthError('Sem conexão com o servidor. Verifique sua internet e tente de novo.');
     } finally {
       setLoading(false);
     }
@@ -74,11 +74,11 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
       className={cn('flex flex-col gap-3.5', className)}
     >
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">E-mail</Label>
         <Input
           id="email"
           type="email"
-          placeholder="nome@exemplo.com"
+          placeholder="seunome@exemplo.com"
           autoComplete="email"
           {...register('email')}
         />
@@ -88,12 +88,12 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="password">Password</Label>
+        <Label htmlFor="password">Senha</Label>
         <div className="relative">
           <Input
             id="password"
             type={showPassword ? 'text' : 'password'}
-            placeholder="A tua password"
+            placeholder="Sua senha"
             autoComplete="current-password"
             className="pr-11"
             {...register('password')}
@@ -101,7 +101,7 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? 'Ocultar password' : 'Ver password'}
+            aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
             className="auth-eye"
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -112,7 +112,7 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
         )}
         {forgotPasswordHref && (
           <Link href={forgotPasswordHref} className="auth-link self-end">
-            Esqueci a password
+            Esqueci minha senha
           </Link>
         )}
       </div>

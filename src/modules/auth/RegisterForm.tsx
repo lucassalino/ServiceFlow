@@ -15,16 +15,16 @@ import { CURRENT_TERMS_VERSION } from '@/lib/legal';
 
 const registerSchema = z
   .object({
-    full_name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
-    email: z.string().email('Email inválido'),
-    password: z.string().min(8, 'Password deve ter pelo menos 8 caracteres'),
-    confirmPassword: z.string().min(1, 'Confirma a password'),
+    full_name: z.string().min(2, 'O nome precisa ter pelo menos 2 caracteres'),
+    email: z.string().email('E-mail inválido'),
+    password: z.string().min(8, 'A senha precisa ter pelo menos 8 caracteres'),
+    confirmPassword: z.string().min(1, 'Confirme a senha'),
     acceptTerms: z.boolean().refine((v) => v === true, {
-      message: 'Tens de aceitar os Termos e a Política de Privacidade',
+      message: 'Você precisa aceitar os Termos e a Política de Privacidade',
     }),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'As passwords não coincidem',
+    message: 'As senhas não coincidem',
     path: ['confirmPassword'],
   });
 
@@ -57,7 +57,7 @@ export function RegisterForm({ className }: { className?: string }) {
         },
       });
       if (error) {
-        toast.error(error.message || 'Não foi possível criar a conta. Verifica a configuração de email (SMTP) ou tenta mais tarde.');
+        toast.error(error.message || 'Não foi possível criar a conta. Tente novamente mais tarde.');
         return;
       }
       // Se a confirmação de email estiver ativa, não há sessão até confirmar.
@@ -80,14 +80,14 @@ export function RegisterForm({ className }: { className?: string }) {
           style={{ background: 'var(--wis-success-bg)', border: '1px solid var(--wis-success-border)' }}>
           <MailCheck className="h-6 w-6" style={{ color: 'var(--wis-success)' }} />
         </div>
-        <h3 className="text-base font-semibold text-[color:var(--wis-text)]">Confirma o teu email</h3>
+        <h3 className="text-base font-semibold text-[color:var(--wis-text)]">Confirme seu e-mail</h3>
         <p className="text-[13px] text-[color:var(--wis-text-2)] leading-relaxed">
-          Enviámos um link de confirmação para<br />
+          Enviamos um link de confirmação para<br />
           <span className="text-[color:var(--wis-text)] font-medium">{sentTo}</span>.<br />
-          Abre-o para ativares a conta e entrares.
+          Abra o link para ativar sua conta e entrar.
         </p>
         <p className="text-[12px] text-[color:var(--wis-text-3)] mt-1">
-          Não recebeste? Verifica o spam ou tenta registar novamente.
+          Não recebeu? Confira o spam ou tente se cadastrar novamente.
         </p>
       </div>
     );
@@ -113,11 +113,11 @@ export function RegisterForm({ className }: { className?: string }) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">E-mail</Label>
         <Input
           id="email"
           type="email"
-          placeholder="email@exemplo.com"
+          placeholder="seunome@exemplo.com"
           autoComplete="email"
           {...register('email')}
         />
@@ -127,7 +127,7 @@ export function RegisterForm({ className }: { className?: string }) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="password">Password</Label>
+        <Label htmlFor="password">Senha</Label>
         <div className="relative">
           <Input
             id="password"
@@ -140,7 +140,7 @@ export function RegisterForm({ className }: { className?: string }) {
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? 'Ocultar password' : 'Ver password'}
+            aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-[color:var(--wis-text-3)] hover:text-[color:var(--wis-text)] transition-colors"
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -152,7 +152,7 @@ export function RegisterForm({ className }: { className?: string }) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="confirmPassword">Confirmar password</Label>
+        <Label htmlFor="confirmPassword">Confirmar senha</Label>
         <div className="relative">
           <Input
             id="confirmPassword"
@@ -165,7 +165,7 @@ export function RegisterForm({ className }: { className?: string }) {
           <button
             type="button"
             onClick={() => setShowConfirm((v) => !v)}
-            aria-label={showConfirm ? 'Ocultar password' : 'Ver password'}
+            aria-label={showConfirm ? 'Ocultar senha' : 'Mostrar senha'}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-[color:var(--wis-text-3)] hover:text-[color:var(--wis-text)] transition-colors"
           >
             {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

@@ -13,8 +13,8 @@ const COPY: Record<Mode, { title: string; sub: string }> = {
     sub: 'Gerencie equipes, repertório e eventos em um só lugar — sem mensagens perdidas nem dúvidas de última hora.',
   },
   register: {
-    title: 'A tua igreja organizada a partir de hoje.',
-    sub: 'Cria a conta, convida a equipa e publica a primeira escala em poucos minutos.',
+    title: 'Sua igreja organizada a partir de hoje.',
+    sub: 'Crie a conta, convide a equipe e publique a primeira escala em poucos minutos.',
   },
 };
 
@@ -50,29 +50,29 @@ export function AuthShell({ initialMode }: { initialMode: Mode }) {
 
   return (
     <div className="auth-split auth-shell" data-mode={mode}>
-      {/* ── Entrar (lado esquerdo) ─────────────────────── */}
+      {/* ── Entrar (lado direito) ──────────────────────── */}
       <section ref={loginRef} className="auth-pane auth-pane-login" aria-hidden={mode !== 'login'}>
         <div className="auth-form-wrap">
           <MobileBrand />
-          <h1 className="auth-title">Bom ver-te de novo</h1>
-          <p className="auth-lead">Entra com o email com que foste convidado para a tua igreja.</p>
+          <h1 className="auth-title">Que bom ver você de novo</h1>
+          <p className="auth-lead">Entre com o e-mail que você usou no convite da sua igreja.</p>
           <LoginForm forgotPasswordHref="/forgot-password" />
           <p className="auth-switch">
-            Ainda não tens conta? <button type="button" onClick={() => go('register')}>Criar conta</button>
+            Ainda não tem conta? <button type="button" onClick={() => go('register')}>Criar conta</button>
           </p>
         </div>
         <Legal />
       </section>
 
-      {/* ── Criar conta (lado direito) ─────────────────── */}
+      {/* ── Criar conta (lado esquerdo) ───────────────── */}
       <section ref={registerRef} className="auth-pane auth-pane-register" aria-hidden={mode !== 'register'}>
         <div className="auth-form-wrap">
           <MobileBrand />
           <h1 className="auth-title">Criar conta</h1>
-          <p className="auth-lead">Começa grátis. Convidas a tua equipa logo a seguir.</p>
+          <p className="auth-lead">Comece grátis. Você convida sua equipe logo depois.</p>
           <RegisterForm />
           <p className="auth-switch">
-            Já tens conta? <button type="button" onClick={() => go('login')}>Entrar</button>
+            Já tem conta? <button type="button" onClick={() => go('login')}>Entrar</button>
           </p>
         </div>
         <Legal />
@@ -89,8 +89,13 @@ export function AuthShell({ initialMode }: { initialMode: Mode }) {
 
           <div className="auth-side-phone">
             <div className="auth-side-stage">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/screenshots/app-mobile-evento.webp" alt="" />
+              <div className="auth-device">
+                <span className="auth-device-island" />
+                <div className="auth-device-screen">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/screenshots/app-mobile-evento.webp" alt="" />
+                </div>
+              </div>
               <div className="auth-chip auth-chip-top">
                 <span className="auth-chip-icon" style={{ background: '#5b8cff' }}>
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
