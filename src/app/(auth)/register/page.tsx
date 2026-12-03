@@ -1,5 +1,5 @@
-import { AuthShell } from '@/modules/auth/AuthShell';
+import { AuthCover } from '@/modules/auth/AuthCover';
 
 export default function RegisterPage() {
-  return <AuthShell initialMode="register" />;
+  return <AuthCover initialMode="register" />;
 }
