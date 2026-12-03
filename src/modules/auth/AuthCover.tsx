@@ -62,12 +62,18 @@ export function AuthCover({ initialMode }: { initialMode: Mode }) {
           <section ref={loginRef} className="ac-pane" data-on={mode === 'login' || undefined} aria-hidden={mode !== 'login'}>
             <h1 className="ac-title">Entrar</h1>
             <LoginForm forgotPasswordHref="/forgot-password" />
+            <p className="ac-switch">
+              Ainda não tem conta? <button type="button" onClick={() => go('register')}>Criar conta</button>
+            </p>
             <Legal />
           </section>
 
           <section ref={registerRef} className="ac-pane" data-on={mode === 'register' || undefined} aria-hidden={mode !== 'register'}>
             <h1 className="ac-title">Criar conta</h1>
             <RegisterForm />
+            <p className="ac-switch">
+              Já tem conta? <button type="button" onClick={() => go('login')}>Entrar</button>
+            </p>
             <Legal />
           </section>
         </div>

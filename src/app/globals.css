@@ -2209,3 +2209,19 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
   .ac-pane:not([data-on]) { display: none; }
   .ac-title { font-size: 2.2rem; margin-bottom: 2rem; }
 }
+
+/* Troca Entrar/Criar conta por baixo do formulário — só no telemóvel */
+.ac-switch { display: none; }
+.ac-switch button { border: 0; background: none; padding: 0; cursor: pointer; color: #fff; font-weight: 600; font-size: inherit; }
+@media (max-width: 900px) {
+  .ac-top { justify-content: center; padding-top: 1.75rem; }
+  .ac-brand { font-size: 0; gap: 0; }          /* só o símbolo */
+  .ac-brand img { width: 1.9rem; }
+  .ac-tabs { display: none; }
+  .ac-body { display: flex; }
+  .ac-pane { flex: 1; justify-content: center; padding: 1.5rem 1.5rem 2.5rem; }
+  .ac-pane[data-on] { display: flex; }
+  .ac-title { text-align: center; }
+  .ac-switch { display: block; text-align: center; margin-top: 1.5rem; font-size: .9rem; color: rgba(255,255,255,.6); }
+  .ac-legal { margin-top: 1.25rem; }
+}
