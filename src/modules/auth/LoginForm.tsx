@@ -6,10 +6,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import { Loader2, Eye, EyeOff } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Loader2 } from 'lucide-react';
+import { rememberSession } from '@/lib/remember-me';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 
@@ -30,6 +28,7 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [remember, setRemember] = useState(true);
 
   const {
     register,
@@ -60,6 +59,7 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
         setAuthError(msg);
         return;
       }
+      rememberSession(remember);
       router.push('/');
     } catch {
       setAuthError('Sem conexão com o servidor. Verifique sua internet e tente de novo.');
@@ -69,60 +69,43 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className={cn('flex flex-col gap-3.5', className)}
-    >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="email">E-mail</Label>
-        <Input
-          id="email"
-          type="email"
-          placeholder="seunome@exemplo.com"
-          autoComplete="email"
-          {...register('email')}
-        />
-        {errors.email && (
-          <p className="text-sm text-destructive">{errors.email.message}</p>
-        )}
-      </div>
+    <form onSubmit={handleSubmit(onSubmit)} className={cn('ac-form', className)} noValidate>
+      {/* Rótulo dentro do campo, como na prévia aprovada */}
+      <label className="ac-field" data-invalid={errors.email ? true : undefined}>
+        <span>E-mail</span>
+        <input type="email" placeholder="seunome@exemplo.com" autoComplete="email" {...register('email')} />
+      </label>
+      {errors.email && <p className="ac-field-error">{errors.email.message}</p>}
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="password">Senha</Label>
-        <div className="relative">
-          <Input
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            placeholder="Sua senha"
-            autoComplete="current-password"
-            className="pr-11"
-            {...register('password')}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-            className="auth-eye"
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
-        </div>
-        {errors.password && (
-          <p className="text-sm text-destructive">{errors.password.message}</p>
-        )}
-        {forgotPasswordHref && (
-          <Link href={forgotPasswordHref} className="auth-link self-end">
-            Esqueci minha senha
-          </Link>
-        )}
+      <label className="ac-field" data-invalid={errors.password ? true : undefined}>
+        <span>Senha</span>
+        <input
+          type={showPassword ? 'text' : 'password'}
+          placeholder="Sua senha"
+          autoComplete="current-password"
+          {...register('password')}
+        />
+        <button type="button" className="ac-show" onClick={() => setShowPassword((v) => !v)}
+          aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>
+          {showPassword ? 'Ocultar' : 'Mostrar'}
+        </button>
+      </label>
+      {errors.password && <p className="ac-field-error">{errors.password.message}</p>}
+
+      <div className="ac-row">
+        <label className="ac-check">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          Manter conectado
+        </label>
+        {forgotPasswordHref && <Link href={forgotPasswordHref}>Esqueci a senha</Link>}
       </div>
 
       {authError && <p role="alert" className="auth-error">{authError}</p>}
 
-      <Button type="submit" disabled={loading} className="w-full mt-1">
-        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-        Entrar
-      </Button>
+      <button type="submit" className="ac-submit" disabled={loading}>
+        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+        Continuar
+      </button>
     </form>
   );
 }
