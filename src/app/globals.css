@@ -2225,3 +2225,10 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
   .ac-switch { display: block; text-align: center; margin-top: 1.5rem; font-size: .9rem; color: rgba(255,255,255,.6); }
   .ac-legal { margin-top: 1.25rem; }
 }
+
+/* Computador igual ao telemóvel: sem abas no topo, troca por baixo do botão */
+.ac-tabs { display: none; }
+.ac-title { text-align: center; }
+.ac-switch { display: block; text-align: center; margin-top: 1.5rem; font-size: .9rem; color: rgba(255,255,255,.6); }
+.ac-switch button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ac-legal { margin-top: 1.25rem; }
