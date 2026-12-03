@@ -2232,3 +2232,14 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .ac-switch { display: block; text-align: center; margin-top: 1.5rem; font-size: .9rem; color: rgba(255,255,255,.6); }
 .ac-switch button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ac-legal { margin-top: 1.25rem; }
+
+.ac-quote { max-width: 30rem; }
+.ac-quote > p:first-child { max-width: 24rem; }
+.ac-quote-sub {
+  margin-top: .9rem; font-size: 1rem; font-weight: 400; line-height: 1.55; letter-spacing: 0;
+  color: rgba(255,255,255,.72); text-shadow: 0 1px 12px rgba(0,0,0,.6);
+}
+.ac-show { display: inline-flex; align-items: center; justify-content: center; padding: .4rem; }
+.ac-field:has(.ac-show) input { padding-right: 2.75rem; }
+/* Frase com subtítulo ocupa mais altura: base escura sobe um pouco */
+.ac-shade { background: linear-gradient(0deg, rgba(5,5,5,.97) 0%, rgba(5,5,5,.85) 24%, rgba(5,5,5,.35) 46%, transparent 60%); }

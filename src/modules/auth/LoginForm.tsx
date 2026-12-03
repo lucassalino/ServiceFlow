@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { rememberSession } from '@/lib/remember-me';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
@@ -87,7 +87,7 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
         />
         <button type="button" className="ac-show" onClick={() => setShowPassword((v) => !v)}
           aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>
-          {showPassword ? 'Ocultar' : 'Mostrar'}
+          {showPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
         </button>
       </label>
       {errors.password && <p className="ac-field-error">{errors.password.message}</p>}

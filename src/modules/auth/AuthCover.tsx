@@ -43,7 +43,10 @@ export function AuthCover({ initialMode }: { initialMode: Mode }) {
       <img className="ac-bg" src="/screenshots/tour-4-culto-dominical.webp" alt="" />
       <div className="ac-shade" aria-hidden />
       <div className="ac-color" aria-hidden />
-      <p className="ac-quote" aria-hidden>Chega de fechar a escala no sábado.</p>
+      <div className="ac-quote" aria-hidden>
+        <p>Chega de fechar a escala no sábado.</p>
+        <p className="ac-quote-sub">Gerencie equipes, repertório e eventos em um só lugar — sem mensagens perdidas nem dúvidas de última hora.</p>
+      </div>
 
       <div className="ac-panel">
         <header className="ac-top">
