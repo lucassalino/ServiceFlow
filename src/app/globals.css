@@ -2170,3 +2170,44 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
     -webkit-backdrop-filter: blur(22px) saturate(120%);
   }
 }
+
+/* ── Teste v2: imagem mais escura, cor a começar na diagonal ───────────── */
+.auth-cover { --cover-w: 56%; --cover-cut: 13%; }
+.auth-cover-bg { filter: brightness(0.5) saturate(0.85); }
+.auth-cover-left { inset: 0 var(--cover-w) 0 0; }
+.auth-cover-panel {
+  width: var(--cover-w);
+  border-left: 0;
+  box-shadow: none;
+  clip-path: polygon(var(--cover-cut) 0, 100% 0, 100% 100%, 0 100%);
+}
+/* O conteúdo do painel não entra na zona da diagonal */
+.auth-cover-pane { padding-left: calc(var(--cover-cut) + 1.5rem); }
+
+/* Brilho azul que sai da diagonal para cima da imagem */
+.auth-cover-glow {
+  position: absolute; z-index: 2; top: 0; bottom: 0; right: 0;
+  width: calc(var(--cover-w) + 9rem);
+  clip-path: polygon(calc(var(--cover-cut) + 2rem) 0, 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(91,140,255,0.28) 14%, rgba(56,189,248,0.18) 22%, transparent 34%);
+  filter: blur(26px);
+  pointer-events: none;
+  animation: auth-glow 6s ease-in-out infinite alternate;
+}
+@keyframes auth-glow { from { opacity: 0.65; } to { opacity: 1; } }
+
+/* Filete de luz exatamente sobre a aresta (1,5px), mais forte a meio */
+.auth-cover-seam {
+  position: absolute; z-index: 4; top: 0; bottom: 0; right: 0;
+  width: var(--cover-w);
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0.0) 0%, rgba(147,197,253,0.85) 45%, rgba(255,255,255,0.9) 55%, rgba(56,189,248,0.0) 100%);
+  clip-path: polygon(var(--cover-cut) 0, calc(var(--cover-cut) + 1.5px) 0, 1.5px 100%, 0 100%);
+}
+
+@media (prefers-reduced-motion: reduce) { .auth-cover-glow { animation: none; } }
+@media (max-width: 960px) {
+  .auth-cover-panel { width: 100%; clip-path: none; }
+  .auth-cover-pane { padding-left: 1.25rem; }
+  .auth-cover-glow, .auth-cover-seam { display: none; }
+}

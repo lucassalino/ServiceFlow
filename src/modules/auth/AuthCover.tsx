@@ -43,6 +43,10 @@ export function AuthCover({ initialMode }: { initialMode: Mode }) {
         <p className="auth-cover-quote">Chega de fechar a escala no sábado.</p>
       </div>
 
+      {/* Passagem imagem → cor: brilho espalhado + filete de luz na diagonal */}
+      <div className="auth-cover-glow" aria-hidden />
+      <div className="auth-cover-seam" aria-hidden />
+
       <div className="auth-cover-panel">
         <section ref={loginRef} className="auth-cover-pane" data-on={mode === 'login' || undefined} aria-hidden={mode !== 'login'}>
           <div className="auth-form-wrap">
