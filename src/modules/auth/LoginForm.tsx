@@ -6,7 +6,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { AuthField } from './AuthField';
 import { rememberSession } from '@/lib/remember-me';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
@@ -26,7 +27,6 @@ interface LoginFormProps {
 export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [remember, setRemember] = useState(true);
 
@@ -70,34 +70,18 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className={cn('ac-form', className)} noValidate>
-      {/* Rótulo dentro do campo, como na prévia aprovada */}
-      <label className="ac-field" data-invalid={errors.email ? true : undefined}>
-        <span>E-mail</span>
-        <input type="email" placeholder="seunome@exemplo.com" autoComplete="email" {...register('email')} />
-      </label>
-      {errors.email && <p className="ac-field-error">{errors.email.message}</p>}
+      <AuthField label="E-mail" icon="mail" type="email" placeholder="seunome@exemplo.com"
+        autoComplete="email" error={errors.email?.message} {...register('email')} />
 
-      <label className="ac-field" data-invalid={errors.password ? true : undefined}>
-        <span>Senha</span>
-        <input
-          type={showPassword ? 'text' : 'password'}
-          placeholder="Sua senha"
-          autoComplete="current-password"
-          {...register('password')}
-        />
-        <button type="button" className="ac-show" onClick={() => setShowPassword((v) => !v)}
-          aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>
-          {showPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
-        </button>
-      </label>
-      {errors.password && <p className="ac-field-error">{errors.password.message}</p>}
+      <AuthField label="Senha" icon="lock" toggle placeholder="Sua senha"
+        autoComplete="current-password" error={errors.password?.message} {...register('password')}
+        aside={forgotPasswordHref && <Link href={forgotPasswordHref} className="ac-forgot">Esqueci a senha</Link>} />
 
       <div className="ac-row">
         <label className="ac-check">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
           Manter conectado
         </label>
-        {forgotPasswordHref && <Link href={forgotPasswordHref}>Esqueci a senha</Link>}
       </div>
 
       {authError && <p role="alert" className="auth-error">{authError}</p>}

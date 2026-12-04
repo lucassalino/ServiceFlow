@@ -2243,3 +2243,41 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .ac-field:has(.ac-show) input { padding-right: 2.75rem; }
 /* Frase com subtítulo ocupa mais altura: base escura sobe um pouco */
 .ac-shade { background: linear-gradient(0deg, rgba(5,5,5,.97) 0%, rgba(5,5,5,.85) 24%, rgba(5,5,5,.35) 46%, transparent 60%); }
+
+/* ── Campos delicados (AuthField): rótulo por cima, borda fina, ícones de traço fino ── */
+.ac-fieldset { margin-bottom: 1.25rem; }
+.ac-label { display: block; margin-bottom: .55rem; font-size: .92rem; font-weight: 500; color: rgba(255,255,255,.9) !important; }
+.ac-input {
+  display: flex; align-items: center; gap: .85rem; height: 3.35rem; padding: 0 .5rem 0 1.05rem;
+  border-radius: .75rem; border: 1px solid rgba(255,255,255,.16); background: transparent;
+  transition: border-color .15s, box-shadow .15s;
+}
+.ac-input:hover:not(:focus-within) { border-color: rgba(255,255,255,.26); }
+.ac-input:focus-within { border-color: rgba(255,255,255,.5); box-shadow: 0 0 0 3px rgba(255,255,255,.06); }
+.ac-input[data-invalid] { border-color: rgba(255,120,120,.65); }
+.ac-input-icon { width: 1.3rem; height: 1.3rem; flex-shrink: 0; color: rgba(255,255,255,.55); }
+.ac .ac-fieldset .ac-input input:not([type="checkbox"]) {
+  flex: 1; min-width: 0; height: 100% !important; padding: 0 !important; margin: 0;
+  border: 0 !important; outline: 0 !important; background: transparent !important; box-shadow: none !important;
+  color: #fff !important; font-size: 16px !important; border-radius: 0 !important;
+}
+.ac .ac-fieldset .ac-input input:not([type="checkbox"])::placeholder { color: rgba(255,255,255,.38) !important; }
+.ac .ac-input input:-webkit-autofill,
+.ac .ac-input input:-webkit-autofill:hover,
+.ac .ac-input input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff; -webkit-box-shadow: 0 0 0 100px #0d0e12 inset !important; transition: background-color 9999s;
+}
+.ac .ac-input input[type="password"] { letter-spacing: .12em; }
+.ac .ac-input input[type="password"]::placeholder { letter-spacing: normal; }
+.ac-eye {
+  display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; flex-shrink: 0;
+  border: 0; background: transparent; cursor: pointer; border-radius: .55rem; color: rgba(255,255,255,.7) !important;
+}
+.ac-eye:hover { color: #fff !important; background: rgba(255,255,255,.06); }
+.ac-eye svg { width: 1.3rem; height: 1.3rem; }
+.ac-fieldset .ac-field-error { margin: .45rem 0 0; }
+.ac-aside { display: flex; justify-content: flex-end; margin-top: .6rem; }
+.ac-forgot { font-size: .85rem; color: rgba(255,255,255,.78); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ac-forgot:hover { color: #fff; }
+.ac-row { justify-content: flex-start; margin: .25rem 0 1.75rem; }
+.ac form:not(.ac-form) .ac-fieldset { margin-bottom: 0; }
