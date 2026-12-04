@@ -2281,3 +2281,67 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .ac-forgot:hover { color: #fff; }
 .ac-row { justify-content: flex-start; margin: .25rem 0 1.75rem; }
 .ac form:not(.ac-form) .ac-fieldset { margin-bottom: 0; }
+
+/* ═══════════════════════════════════════════════
+   Páginas de informação: Ajuda, Privacidade, Termos
+   ═══════════════════════════════════════════════ */
+.lg { min-height: 100dvh; display: flex; flex-direction: column; background: #07080b; color: #f4f5f7; }
+.lg-top {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem 1.5rem; background: rgba(7,8,11,.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.lg-brand { display: inline-flex; align-items: center; gap: .55rem; color: #fff; font-weight: 700; font-size: .95rem; text-decoration: none; }
+.lg-brand img { width: 1.35rem; height: auto; }
+.lg-nav { display: flex; gap: .25rem; }
+.lg-nav a { padding: .4rem .75rem; border-radius: .6rem; font-size: .85rem; color: rgba(255,255,255,.6); text-decoration: none; }
+.lg-nav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+.lg-main { flex: 1; width: 100%; max-width: 46rem; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+.lg-head { margin-bottom: 2rem; }
+.lg-eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8aa8e6; margin-bottom: .6rem; }
+.lg-head h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; }
+.lg-intro { margin-top: .9rem; font-size: 1.02rem; line-height: 1.65; color: rgba(255,255,255,.65); max-width: 38rem; }
+.lg-updated { margin-top: .9rem; font-size: .8rem; color: rgba(255,255,255,.38); }
+.lg-toc { margin-bottom: 2.5rem; padding: 1.1rem 1.25rem; border-radius: .9rem; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.02); }
+.lg-toc p { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); margin-bottom: .6rem; }
+.lg-toc ol { margin: 0; padding-left: 1.2rem; columns: 2; column-gap: 2rem; font-size: .88rem; line-height: 1.9; }
+.lg-toc a { color: rgba(255,255,255,.75); text-decoration: none; }
+.lg-toc a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.lg-section { margin-bottom: 2.5rem; scroll-margin-top: 5rem; }
+.lg-section h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; margin-bottom: .75rem; }
+.lg-body { font-size: .94rem; line-height: 1.75; color: rgba(255,255,255,.68); }
+.lg-body p { margin-top: .75rem; }
+.lg-body ul { margin: .5rem 0 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: .45rem; }
+.lg-body strong { color: rgba(255,255,255,.92); font-weight: 600; }
+.lg-body a, .lg-faq a { color: #8fb4ff; text-decoration: underline; text-underline-offset: 3px; }
+.lg-body code { font-size: .82em; padding: .1rem .35rem; border-radius: .35rem; background: rgba(255,255,255,.07); color: #fff; }
+.lg-card { margin: .9rem 0; padding: 1rem 1.15rem; border-radius: .8rem; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.03); color: rgba(255,255,255,.8); }
+.lg-table { width: 100%; margin: .9rem 0; border-collapse: collapse; font-size: .86rem; display: block; overflow-x: auto; }
+.lg-table th, .lg-table td { padding: .6rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(255,255,255,.08); }
+.lg-table th { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.lg-contacts { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 2.75rem; }
+.lg-contact { display: flex; flex-direction: column; gap: .2rem; padding: 1.1rem 1.25rem; border-radius: .9rem; text-decoration: none;
+  border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); transition: border-color .15s, background .15s; }
+.lg-contact:hover { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.05); }
+.lg-contact span { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+.lg-contact strong { font-size: 1rem; color: #fff; }
+.lg-contact small { font-size: .8rem; color: rgba(255,255,255,.5); }
+.lg-faq { display: flex; flex-direction: column; gap: .5rem; }
+.lg-faq details { border-radius: .8rem; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); }
+.lg-faq details[open] { background: rgba(255,255,255,.04); }
+.lg-faq summary { cursor: pointer; list-style: none; padding: .95rem 1.1rem; font-size: .93rem; font-weight: 600; display: flex; justify-content: space-between; gap: 1rem; }
+.lg-faq summary::-webkit-details-marker { display: none; }
+.lg-faq summary::after { content: '+'; color: rgba(255,255,255,.5); font-weight: 400; font-size: 1.2rem; line-height: 1; }
+.lg-faq details[open] summary::after { content: '−'; }
+.lg-faq p { padding: 0 1.1rem 1rem; font-size: .9rem; line-height: 1.7; color: rgba(255,255,255,.65); }
+.lg-faq strong { color: rgba(255,255,255,.9); }
+.lg-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1.5rem; padding: 1.5rem; border-top: 1px solid rgba(255,255,255,.08); font-size: .8rem; color: rgba(255,255,255,.4); }
+.lg-foot-links { display: flex; flex-wrap: wrap; gap: 1.1rem; }
+.lg-foot a { color: rgba(255,255,255,.55); text-decoration: none; }
+.lg-foot a:hover { color: #fff; }
+@media (max-width: 640px) {
+  .lg-nav { display: none; }
+  .lg-main { padding: 2rem 1.25rem 3rem; }
+  .lg-toc ol { columns: 1; }
+  .lg-contacts { grid-template-columns: 1fr; }
+}

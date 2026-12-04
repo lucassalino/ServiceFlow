@@ -1,36 +1,33 @@
 import Link from 'next/link';
 
-/** Layout das páginas públicas (privacidade, suporte, termos) — fora do dashboard. */
+/** Layout das páginas públicas (ajuda, privacidade, termos) — fora do dashboard. */
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ minHeight: '100dvh', background: '#08090b', color: '#f4f5f7' }}>
-      <header style={{
-        borderBottom: '1px solid rgba(255,255,255,0.10)',
-        padding: '1rem 1.25rem',
-      }}>
-        <Link href="/" style={{
-          fontSize: '0.95rem', fontWeight: 800, letterSpacing: '-0.01em',
-          color: '#fff', textDecoration: 'none',
-        }}>
-          WIS <span style={{ color: '#8fd0ea' }}>· Worship in Sync</span>
+    <div className="lg">
+      <header className="lg-top">
+        <Link href="/" className="lg-brand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/wis-symbol-white.svg" alt="" />
+          WIS — Services
         </Link>
+        <nav className="lg-nav" aria-label="Páginas de informação">
+          <Link href="/suporte">Ajuda</Link>
+          <Link href="/privacidade">Privacidade</Link>
+          <Link href="/termos">Termos</Link>
+        </nav>
       </header>
 
-      <main style={{ maxWidth: '44rem', margin: '0 auto', padding: '2.5rem 1.25rem 4rem' }}>
-        {children}
-      </main>
+      <main className="lg-main">{children}</main>
 
-      <footer style={{
-        borderTop: '1px solid rgba(255,255,255,0.10)',
-        padding: '1.5rem 1.25rem', textAlign: 'center',
-      }}>
-        <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
-          <Link href="/termos" style={{ color: 'rgba(255,255,255,0.55)' }}>Termos de Uso</Link>
-          {' · '}
-          <Link href="/privacidade" style={{ color: 'rgba(255,255,255,0.55)' }}>Privacidade</Link>
-          {' · '}
-          <Link href="/suporte" style={{ color: 'rgba(255,255,255,0.55)' }}>Suporte</Link>
-        </p>
+      <footer className="lg-foot">
+        <span>© {new Date().getFullYear()} WIS — Services</span>
+        <span className="lg-foot-links">
+          <Link href="/suporte">Ajuda</Link>
+          <Link href="/privacidade">Privacidade</Link>
+          <Link href="/privacidade#cookies">Cookies</Link>
+          <Link href="/termos">Termos</Link>
+          <Link href="/login">Entrar</Link>
+        </span>
       </footer>
     </div>
   );
