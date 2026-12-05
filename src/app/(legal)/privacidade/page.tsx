@@ -3,15 +3,17 @@ import { A, EntityLines, LEGAL_ENTITY, LegalHeader, S, Toc } from '../legal-ui';
 
 export const metadata: Metadata = {
   title: 'Política de Privacidade · WIS - Services',
-  description: 'Como o WIS - Services trata os teus dados pessoais e que cookies usa.',
+  description: 'Como o WIS - Services trata os teus dados pessoais.',
 };
 
 /**
- * Política de privacidade (RGPD, art. 13.º/14.º) e de cookies (Lei 41/2004).
+ * Política de privacidade (RGPD, art. 13.º/14.º).
  * Descreve o tratamento tal como a aplicação o faz hoje. Não substitui
  * aconselhamento jurídico — rever antes de uso comercial alargado.
- * Se forem adicionadas ferramentas de análise/publicidade, a secção de
- * cookies TEM de mudar e passa a ser preciso um banner de consentimento.
+ * A app só usa cookies estritamente necessários (sessão, última igreja,
+ * "Manter conectado"), isentos de consentimento e de aviso (Lei 41/2004,
+ * art. 5.º). Se forem adicionadas ferramentas de análise/publicidade, é
+ * preciso voltar a ter uma secção de cookies E um banner de consentimento.
  */
 const SECTIONS = [
   { id: 'responsavel', title: 'Quem é responsável' },
@@ -25,7 +27,6 @@ const SECTIONS = [
   { id: 'menores', title: 'Menores' },
   { id: 'seguranca', title: 'Segurança' },
   { id: 'direitos', title: 'Os teus direitos' },
-  { id: 'cookies', title: 'Cookies e armazenamento local' },
   { id: 'alteracoes', title: 'Alterações a esta política' },
 ];
 
@@ -153,25 +154,6 @@ export default function PrivacidadePage() {
           própria igreja. Tens ainda o direito de apresentar reclamação à{' '}
           <A href="https://www.cnpd.pt">Comissão Nacional de Proteção de Dados (CNPD)</A>.
         </p>
-      </S>
-
-      <S id="cookies" title="Cookies e armazenamento local">
-        O WIS <strong>só usa cookies e armazenamento estritamente necessários</strong> ao funcionamento
-        da aplicação. Não usamos cookies de análise, de publicidade nem de terceiros para seguir a tua
-        navegação — por isso não te pedimos consentimento através de um banner (Lei n.º 41/2004, art. 5.º).
-        <table className="lg-table">
-          <thead><tr><th>Nome</th><th>Para que serve</th><th>Duração</th></tr></thead>
-          <tbody>
-            <tr><td><code>sb-…-auth-token</code></td><td>Manter a tua sessão iniciada</td><td>Até terminares a sessão</td></tr>
-            <tr><td><code>sf_last_org</code></td><td>Abrir a última igreja que usaste</td><td>1 ano</td></tr>
-            <tr><td><code>wis_alive</code></td><td>"Manter conectado" desligado: terminar a sessão ao fechar o browser</td><td>Até fechares o browser</td></tr>
-            <tr><td><code>theme</code> (armazenamento local)</td><td>Lembrar o tema claro/escuro</td><td>Até o apagares</td></tr>
-            <tr><td><code>wis_*</code> (armazenamento local)</td><td>Preferências de interface (ex.: menu recolhido)</td><td>Até o apagares</td></tr>
-            <tr><td>Cache da aplicação (service worker)</td><td>Abrir a app mais depressa e mostrar a página offline</td><td>Até à próxima atualização da app</td></tr>
-          </tbody>
-        </table>
-        Podes apagar cookies e dados do site nas definições do teu browser; nesse caso terás de voltar a
-        iniciar sessão.
       </S>
 
       <S id="alteracoes" title="Alterações a esta política">

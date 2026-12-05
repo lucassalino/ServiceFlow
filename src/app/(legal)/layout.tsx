@@ -24,7 +24,6 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         <span className="lg-foot-links">
           <Link href="/suporte">Ajuda</Link>
           <Link href="/privacidade">Privacidade</Link>
-          <Link href="/privacidade#cookies">Cookies</Link>
           <Link href="/termos">Termos</Link>
           <Link href="/login">Entrar</Link>
         </span>
