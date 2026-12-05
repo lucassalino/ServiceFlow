@@ -6,17 +6,15 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
-import { Loader2, Eye, EyeOff } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Loader2 } from 'lucide-react';
+import { AuthField } from './AuthField';
+import { rememberSession } from '@/lib/remember-me';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 
 const loginSchema = z.object({
-  email: z.string().email('Email inválido'),
-  password: z.string().min(1, 'Escreve a tua password'),
+  email: z.string().email('E-mail inválido'),
+  password: z.string().min(1, 'Digite sua senha'),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
@@ -29,7 +27,8 @@ interface LoginFormProps {
 export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [remember, setRemember] = useState(true);
 
   const {
     register,
@@ -41,6 +40,7 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
 
   const onSubmit = async (values: LoginValues) => {
     setLoading(true);
+    setAuthError(null);
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithPassword({
@@ -48,72 +48,48 @@ export function LoginForm({ className, forgotPasswordHref }: LoginFormProps) {
         password: values.password,
       });
       if (error) {
-        toast.error(error.message || 'Não foi possível entrar. Verifica os dados e tenta novamente.');
+        // Mensagem junto ao formulário, em português, em vez de um toast em inglês.
+        const msg = /invalid login credentials/i.test(error.message)
+          ? 'E-mail ou senha incorretos. Tente de novo ou recupere sua senha.'
+          : /email not confirmed/i.test(error.message)
+            ? 'Você ainda não confirmou seu e-mail. Procure a mensagem de confirmação na sua caixa de entrada.'
+            : /rate limit|too many/i.test(error.message)
+              ? 'Muitas tentativas. Aguarde um minuto e tente de novo.'
+              : 'Não foi possível entrar. Confira os dados e tente novamente.';
+        setAuthError(msg);
         return;
       }
+      rememberSession(remember);
       router.push('/');
     } catch {
-      toast.error('Ocorreu um erro inesperado');
+      setAuthError('Sem conexão com o servidor. Verifique sua internet e tente de novo.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className={cn('flex flex-col gap-3.5', className)}
-    >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          type="email"
-          placeholder="email@exemplo.com"
-          autoComplete="email"
-          {...register('email')}
-        />
-        {errors.email && (
-          <p className="text-sm text-destructive">{errors.email.message}</p>
-        )}
+    <form onSubmit={handleSubmit(onSubmit)} className={cn('ac-form', className)} noValidate>
+      <AuthField label="E-mail" icon="mail" type="email" placeholder="seunome@exemplo.com"
+        autoComplete="email" error={errors.email?.message} {...register('email')} />
+
+      <AuthField label="Senha" icon="lock" toggle placeholder="Sua senha"
+        autoComplete="current-password" error={errors.password?.message} {...register('password')}
+        aside={forgotPasswordHref && <Link href={forgotPasswordHref} className="ac-forgot">Esqueci a senha</Link>} />
+
+      <div className="ac-row">
+        <label className="ac-check">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          Manter conectado
+        </label>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="password">Password</Label>
-          {forgotPasswordHref && (
-            <Link href={forgotPasswordHref} className="auth-link">
-              Esqueci a password
-            </Link>
-          )}
-        </div>
-        <div className="relative">
-          <Input
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            placeholder="Password"
-            autoComplete="current-password"
-            className="pr-10"
-            {...register('password')}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? 'Ocultar password' : 'Ver password'}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[color:var(--wis-text-3)] hover:text-[color:var(--wis-text)] transition-colors"
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
-        </div>
-        {errors.password && (
-          <p className="text-sm text-destructive">{errors.password.message}</p>
-        )}
-      </div>
+      {authError && <p role="alert" className="auth-error">{authError}</p>}
 
-      <Button type="submit" disabled={loading} className="w-full mt-1">
-        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-        Entrar
-      </Button>
+      <button type="submit" className="ac-submit" disabled={loading}>
+        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+        Continuar
+      </button>
     </form>
   );
 }

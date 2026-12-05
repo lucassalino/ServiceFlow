@@ -5,26 +5,26 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { Loader2, MailCheck, Eye, EyeOff } from 'lucide-react';
+import { Loader2, MailCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { AuthField } from './AuthField';
 import { createClient } from '@/lib/supabase/client';
 import { CURRENT_TERMS_VERSION } from '@/lib/legal';
 
 const registerSchema = z
   .object({
-    full_name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
-    email: z.string().email('Email inválido'),
-    password: z.string().min(8, 'Password deve ter pelo menos 8 caracteres'),
-    confirmPassword: z.string().min(1, 'Confirma a password'),
+    full_name: z.string().min(2, 'O nome precisa ter pelo menos 2 caracteres'),
+    email: z.string().email('E-mail inválido'),
+    password: z.string().min(8, 'A senha precisa ter pelo menos 8 caracteres'),
+    confirmPassword: z.string().min(1, 'Confirme a senha'),
     acceptTerms: z.boolean().refine((v) => v === true, {
-      message: 'Tens de aceitar os Termos e a Política de Privacidade',
+      message: 'Você precisa aceitar os Termos e a Política de Privacidade',
     }),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'As passwords não coincidem',
+    message: 'As senhas não coincidem',
     path: ['confirmPassword'],
   });
 
@@ -33,8 +33,6 @@ type RegisterValues = z.infer<typeof registerSchema>;
 export function RegisterForm({ className }: { className?: string }) {
   const [loading, setLoading] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
 
   const {
     register,
@@ -57,7 +55,7 @@ export function RegisterForm({ className }: { className?: string }) {
         },
       });
       if (error) {
-        toast.error(error.message || 'Não foi possível criar a conta. Verifica a configuração de email (SMTP) ou tenta mais tarde.');
+        toast.error(error.message || 'Não foi possível criar a conta. Tente novamente mais tarde.');
         return;
       }
       // Se a confirmação de email estiver ativa, não há sessão até confirmar.
@@ -80,14 +78,14 @@ export function RegisterForm({ className }: { className?: string }) {
           style={{ background: 'var(--wis-success-bg)', border: '1px solid var(--wis-success-border)' }}>
           <MailCheck className="h-6 w-6" style={{ color: 'var(--wis-success)' }} />
         </div>
-        <h3 className="text-base font-semibold text-[color:var(--wis-text)]">Confirma o teu email</h3>
+        <h3 className="text-base font-semibold text-[color:var(--wis-text)]">Confirme seu e-mail</h3>
         <p className="text-[13px] text-[color:var(--wis-text-2)] leading-relaxed">
-          Enviámos um link de confirmação para<br />
+          Enviamos um link de confirmação para<br />
           <span className="text-[color:var(--wis-text)] font-medium">{sentTo}</span>.<br />
-          Abre-o para ativares a conta e entrares.
+          Abra o link para ativar sua conta e entrar.
         </p>
         <p className="text-[12px] text-[color:var(--wis-text-3)] mt-1">
-          Não recebeste? Verifica o spam ou tenta registar novamente.
+          Não recebeu? Confira o spam ou tente se cadastrar novamente.
         </p>
       </div>
     );
@@ -98,83 +96,14 @@ export function RegisterForm({ className }: { className?: string }) {
       onSubmit={handleSubmit(onSubmit)}
       className={cn('flex flex-col gap-4', className)}
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="full_name">Nome completo</Label>
-        <Input
-          id="full_name"
-          type="text"
-          placeholder="João Silva"
-          autoComplete="name"
-          {...register('full_name')}
-        />
-        {errors.full_name && (
-          <p className="text-sm text-destructive">{errors.full_name.message}</p>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          type="email"
-          placeholder="email@exemplo.com"
-          autoComplete="email"
-          {...register('email')}
-        />
-        {errors.email && (
-          <p className="text-sm text-destructive">{errors.email.message}</p>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="password">Password</Label>
-        <div className="relative">
-          <Input
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            placeholder="••••••••"
-            autoComplete="new-password"
-            className="pr-10"
-            {...register('password')}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? 'Ocultar password' : 'Ver password'}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[color:var(--wis-text-3)] hover:text-[color:var(--wis-text)] transition-colors"
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
-        </div>
-        {errors.password && (
-          <p className="text-sm text-destructive">{errors.password.message}</p>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="confirmPassword">Confirmar password</Label>
-        <div className="relative">
-          <Input
-            id="confirmPassword"
-            type={showConfirm ? 'text' : 'password'}
-            placeholder="••••••••"
-            autoComplete="new-password"
-            className="pr-10"
-            {...register('confirmPassword')}
-          />
-          <button
-            type="button"
-            onClick={() => setShowConfirm((v) => !v)}
-            aria-label={showConfirm ? 'Ocultar password' : 'Ver password'}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[color:var(--wis-text-3)] hover:text-[color:var(--wis-text)] transition-colors"
-          >
-            {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
-        </div>
-        {errors.confirmPassword && (
-          <p className="text-sm text-destructive">{errors.confirmPassword.message}</p>
-        )}
-      </div>
+      <AuthField label="Nome completo" icon="user" type="text" placeholder="João Silva"
+        autoComplete="name" error={errors.full_name?.message} {...register('full_name')} />
+      <AuthField label="E-mail" icon="mail" type="email" placeholder="seunome@exemplo.com"
+        autoComplete="email" error={errors.email?.message} {...register('email')} />
+      <AuthField label="Senha" icon="lock" toggle placeholder="Mínimo 8 caracteres"
+        autoComplete="new-password" error={errors.password?.message} {...register('password')} />
+      <AuthField label="Confirmar senha" icon="lock" toggle placeholder="Repita a senha"
+        autoComplete="new-password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
 
       <div className="flex items-start gap-2">
         <input
