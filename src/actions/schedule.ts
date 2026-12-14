@@ -26,6 +26,26 @@ export async function fetchEventSchedulesAction(eventMinistryId: string): Promis
   return data as EventSchedule[];
 }
 
+/**
+ * Escalas de TODOS os ministérios de um evento num só pedido, agrupadas por
+ * event_ministry_id. O detalhe do evento usava um pedido por ministério e, como
+ * o Next corre as Server Actions uma de cada vez, um culto com 5 ministérios
+ * fazia 5 idas ao servidor seguidas só para as escalas.
+ */
+export async function fetchEventSchedulesByEventAction(eventId: string): Promise<Record<string, EventSchedule[]>> {
+  const supabase = await createClient();
+  const { data: ems, error: emError } = await supabase.from('event_ministries').select('id').eq('event_id', eventId);
+  if (emError) throw new Error(emError.message);
+  const ids = (ems ?? []).map((e) => e.id);
+  const out: Record<string, EventSchedule[]> = Object.fromEntries(ids.map((id) => [id, []]));
+  if (ids.length === 0) return out;
+  const { data, error } = await supabase.from('event_schedules')
+    .select('*, profile:profiles(*)').in('event_ministry_id', ids);
+  if (error) throw new Error(error.message);
+  for (const row of (data ?? []) as EventSchedule[]) (out[row.event_ministry_id] ??= []).push(row);
+  return out;
+}
+
 export interface EventTimelineItemInput { time: string; title: string }
 
 export async function fetchEventSetupAction(eventId: string): Promise<{

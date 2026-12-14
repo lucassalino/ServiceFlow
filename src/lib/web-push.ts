@@ -134,6 +134,8 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
     try {
       const res = await fetch(s.endpoint, {
         method: 'POST',
+        // Um serviço de push que não responde não pode prender a ação de notificar.
+        signal: AbortSignal.timeout(8000),
         headers: {
           Authorization: await vapidAuthorization(s.endpoint, publicKey, privateKey),
           'Content-Encoding': 'aes128gcm',

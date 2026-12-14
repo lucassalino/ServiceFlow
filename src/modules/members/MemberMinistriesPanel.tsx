@@ -5,7 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { useMinistries } from '@/hooks/useMinistries';
 import { useMemberMinistries, useUpsertMemberMinistries } from '@/hooks/useMembers';
-import { MEMBER_FUNCTIONS } from '@/lib/constants';
+import { MEMBER_FUNCTIONS, resolveFunction } from '@/lib/constants';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
@@ -152,7 +152,7 @@ export function MemberMinistriesPanel({ userId, memberName, memberAvatar, onBack
               const selected = isIn(ministry.id);
               const fns = getFns(ministry.id);
               const availableFunctions = ministry.functions?.length
-                ? MEMBER_FUNCTIONS.filter((f) => ministry.functions.includes(f.key))
+                ? ministry.functions.map(resolveFunction)
                 : MEMBER_FUNCTIONS;
 
               return (

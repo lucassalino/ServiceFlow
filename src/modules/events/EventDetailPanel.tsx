@@ -9,6 +9,7 @@ import { CSS } from '@dnd-kit/utilities';
 import {
   useEventMinistries,
   useEventSchedules,
+  useEventSchedulesByEvent,
   useEventSetlist,
   useEventTimeline,
   useConfirmSchedule,
@@ -48,6 +49,8 @@ export function EventDetailPanel({ event, onBack, isAdmin, canManage = isAdmin, 
   const [selectedSong, setSelectedSong] = useState<(Song & { event_key?: string | null; event_note?: string | null }) | null>(null);
 
   const { data: eventMinistries = [], isLoading: ministriesLoading } = useEventMinistries(event.id);
+  // Escalas de todos os ministérios num só pedido (em vez de um por ministério).
+  const { data: schedulesByEm, isLoading: schedulesBulkLoading } = useEventSchedulesByEvent(event.id);
   const { data: setlist = [], isLoading: setlistLoading } = useEventSetlist(event.id);
   const { data: timeline = [], isLoading: timelineLoading } = useEventTimeline(event.id);
   const reorderSetlist = useReorderEventSetlist();
@@ -232,7 +235,8 @@ export function EventDetailPanel({ event, onBack, isAdmin, canManage = isAdmin, 
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 {(eventMinistries as (EventMinistry & { ministry: Ministry })[]).map((em) => (
-                  <MinistrySection key={em.id} em={em} currentUserId={currentUserId} event={event} />
+                  <MinistrySection key={em.id} em={em} currentUserId={currentUserId} event={event}
+                    bulk={{ data: schedulesByEm?.[em.id], waiting: schedulesBulkLoading }} />
                 ))}
               </div>
             )
@@ -454,13 +458,15 @@ function HeroContent({ event }: { event: Event }) {
 // ── Ministry section ──────────────────────────────────────────────────────────
 
 function MinistrySection({
-  em, currentUserId, event,
+  em, currentUserId, event, bulk,
 }: {
   em: EventMinistry & { ministry: Ministry };
   currentUserId: string | undefined;
   event: Event;
+  bulk?: { data?: EventSchedule[]; waiting?: boolean };
 }) {
-  const { data: schedules = [], isLoading } = useEventSchedules(em.id);
+  const { data: schedules = [], isLoading: ownLoading } = useEventSchedules(em.id, bulk);
+  const isLoading = ownLoading || (!!bulk?.waiting && !bulk?.data);
   const confirmSchedule = useConfirmSchedule();
   const color = em.ministry.color ?? 'var(--wis-blue)';
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);

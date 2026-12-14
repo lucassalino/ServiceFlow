@@ -255,7 +255,7 @@ function relevanceScore(title: string, query: string): number {
 async function fetchItunes(term: string, country: string): Promise<ItunesTrack[]> {
   try {
     const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=25&country=${country}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
     if (!res.ok) return [];
     const data = (await res.json()) as { results?: ItunesTrack[] };
     return data.results ?? [];
@@ -315,7 +315,7 @@ export async function fetchSongMetadataAction(url: string): Promise<{
 
   try {
     if (/(youtube\.com|youtu\.be)/i.test(clean)) {
-      const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(clean)}`);
+      const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(clean)}`, { signal: AbortSignal.timeout(6000) });
       if (!res.ok) return { name: null, artist: null, provider: 'youtube' };
       const data = (await res.json()) as { title?: string; author_name?: string };
       const parsed = parseYoutubeTitle(data.title ?? '', data.author_name);
@@ -323,7 +323,7 @@ export async function fetchSongMetadataAction(url: string): Promise<{
     }
 
     if (/spotify\.com/i.test(clean)) {
-      const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(clean)}`);
+      const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(clean)}`, { signal: AbortSignal.timeout(6000) });
       if (!res.ok) return { name: null, artist: null, provider: 'spotify' };
       const data = (await res.json()) as { title?: string };
       // O oEmbed do Spotify devolve normalmente só o nome da faixa

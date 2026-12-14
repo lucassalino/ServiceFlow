@@ -4,6 +4,7 @@ import type { EventMinistry, EventSchedule, Ministry, Song } from '@/types/model
 import {
   fetchEventMinistriesAction,
   fetchEventSchedulesAction,
+  fetchEventSchedulesByEventAction,
   fetchEventSetlistAction,
   fetchEventTimelineAction,
   addMinistryToEventAction,
@@ -26,11 +27,25 @@ export function useEventMinistries(eventId: string | null) {
   });
 }
 
-export function useEventSchedules(eventMinistryId: string | null) {
+export function useEventSchedules(
+  eventMinistryId: string | null,
+  /** Do pedido único do evento: com estes dados não há pedido próprio; `waiting` adia-o enquanto ele carrega. */
+  bulk?: { data?: EventSchedule[]; waiting?: boolean },
+) {
   return useQuery({
     queryKey: ['event-schedules', eventMinistryId],
-    enabled: !!eventMinistryId,
+    enabled: !!eventMinistryId && !bulk?.waiting,
+    initialData: bulk?.data,
     queryFn: () => fetchEventSchedulesAction(eventMinistryId!),
+  });
+}
+
+/** Escalas de todos os ministérios do evento num só pedido (ver fetchEventSchedulesByEventAction). */
+export function useEventSchedulesByEvent(eventId: string | null) {
+  return useQuery({
+    queryKey: ['event-schedules-by-event', eventId],
+    enabled: !!eventId,
+    queryFn: () => fetchEventSchedulesByEventAction(eventId!),
   });
 }
 
@@ -44,6 +59,7 @@ export function useAddMinistryToEvent() {
       qc.invalidateQueries({ queryKey: ['event-activity', vars.eventId] });
       // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
       qc.invalidateQueries({ queryKey: ['event-assignments'] });
+      qc.invalidateQueries({ queryKey: ['event-schedules-by-event'] });
     },
   });
 }
@@ -58,6 +74,7 @@ export function useRemoveMinistryFromEvent() {
       qc.invalidateQueries({ queryKey: ['event-activity', eventId] });
       // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
       qc.invalidateQueries({ queryKey: ['event-assignments'] });
+      qc.invalidateQueries({ queryKey: ['event-schedules-by-event'] });
     },
   });
 }
@@ -73,6 +90,7 @@ export function useAddPersonToSchedule() {
       qc.invalidateQueries({ queryKey: ['event-activity'] });
       // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
       qc.invalidateQueries({ queryKey: ['event-assignments'] });
+      qc.invalidateQueries({ queryKey: ['event-schedules-by-event'] });
     },
   });
 }
@@ -87,6 +105,7 @@ export function useRemovePersonFromSchedule() {
       qc.invalidateQueries({ queryKey: ['event-activity'] });
       // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
       qc.invalidateQueries({ queryKey: ['event-assignments'] });
+      qc.invalidateQueries({ queryKey: ['event-schedules-by-event'] });
     },
   });
 }
@@ -134,6 +153,7 @@ export function useUpdateEventSchedule() {
       qc.invalidateQueries({ queryKey: ['event-activity'] });
       // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
       qc.invalidateQueries({ queryKey: ['event-assignments'] });
+      qc.invalidateQueries({ queryKey: ['event-schedules-by-event'] });
     },
   });
 }
@@ -172,6 +192,7 @@ export function useReorderEventSetlist() {
       qc.invalidateQueries({ queryKey: ['event-activity', eventId] });
       // Avisos de conflito (pessoa noutro ministério) vêm desta query — atualiza todos os ministérios.
       qc.invalidateQueries({ queryKey: ['event-assignments'] });
+      qc.invalidateQueries({ queryKey: ['event-schedules-by-event'] });
     },
   });
 }

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useMinistries } from '@/hooks/useMinistries';
 import { useMemberMinistries, useUpsertMemberMinistries } from '@/hooks/useMembers';
-import { MEMBER_FUNCTIONS } from '@/lib/constants';
+import { MEMBER_FUNCTIONS, resolveFunction } from '@/lib/constants';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -90,7 +90,7 @@ export function MemberMinistriesDialog({ userId, memberName, open, onOpenChange 
                 const selected = isIn(ministry.id);
                 const fns = getFns(ministry.id);
                 const availableFunctions = ministry.functions?.length
-                  ? MEMBER_FUNCTIONS.filter((f) => ministry.functions.includes(f.key))
+                  ? ministry.functions.map(resolveFunction)
                   : MEMBER_FUNCTIONS;
 
                 return (

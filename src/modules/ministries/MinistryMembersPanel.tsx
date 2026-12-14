@@ -5,7 +5,7 @@ import { ArrowLeft, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useMinistryMembers, useOrgMembers } from '@/hooks/useMembers';
 import { upsertMinistryMembersAction } from '@/actions/members';
-import { MEMBER_FUNCTIONS } from '@/lib/constants';
+import { MEMBER_FUNCTIONS, resolveFunction } from '@/lib/constants';
 import type { Ministry } from '@/types/models';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -38,7 +38,7 @@ export function MinistryMembersPanel({ ministry, onBack }: Props) {
 
   const activeMembers = (orgMembers as unknown as OrgMember[]).filter((m) => m.is_active);
   const availableFunctions = ministry.functions?.length
-    ? MEMBER_FUNCTIONS.filter((f) => ministry.functions.includes(f.key))
+    ? ministry.functions.map(resolveFunction)
     : MEMBER_FUNCTIONS;
 
   function isSelected(userId: string) { return members.some((m) => m.userId === userId); }

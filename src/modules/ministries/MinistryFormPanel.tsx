@@ -262,21 +262,25 @@ function pickBtnStyle(active: boolean, size = '2.5rem'): React.CSSProperties {
   return {
     width: size, height: size, borderRadius: '0.5rem', cursor: 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem',
-    background: active ? 'var(--wis-surface-4)' : 'var(--wis-surface-2)',
-    border: `1px solid ${active ? 'var(--wis-border-strong)' : 'var(--wis-border-strong)'}`,
+    background: active ? 'var(--wis-blue-soft)' : 'var(--wis-surface-2)',
+    border: `${active ? 2 : 1}px solid ${active ? 'var(--wis-blue)' : 'var(--wis-border-strong)'}`,
     transition: 'background 0.12s, border-color 0.12s',
   };
 }
 
 function chipStyle(selected: boolean, isCustom = false): React.CSSProperties {
-  const base = isCustom ? 'var(--wis-blue-soft)' : 'var(--wis-success-bg)';
+  // Texto, fundo e borda vêm de tokens próprios para cada papel (texto ≠ fundo),
+  // para as etiquetas lerem-se bem nos temas claro e escuro.
+  const ink = isCustom ? 'var(--wis-blue)' : 'var(--wis-success)';
+  const bg = isCustom ? 'var(--wis-blue-soft)' : 'var(--wis-success-bg)';
+  const bd = isCustom ? 'var(--wis-blue-border)' : 'var(--wis-success-border)';
   return {
     display: 'inline-flex', alignItems: 'center', gap: '0.35rem',
     padding: '0.375rem 0.7rem', borderRadius: '9999px',
-    fontSize: '0.78rem', fontWeight: 500, cursor: 'pointer',
-    background: selected ? `color-mix(in srgb, ${base} 13%, transparent)` : 'var(--wis-surface-2)',
-    color: selected ? base : 'var(--wis-surface-4)',
-    border: `1px solid ${selected ? `color-mix(in srgb, ${base} 33%, transparent)` : 'var(--wis-border-strong)'}`,
+    fontSize: '0.78rem', fontWeight: selected ? 600 : 500, cursor: 'pointer',
+    background: selected ? bg : 'var(--wis-surface-2)',
+    color: selected ? ink : 'var(--wis-text-2)',
+    border: `1px solid ${selected ? bd : 'var(--wis-border-strong)'}`,
     transition: 'background 0.12s, color 0.12s',
   };
 }

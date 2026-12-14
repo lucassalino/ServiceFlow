@@ -56,6 +56,9 @@ export async function sendBatch(emails: ResendEmail[]): Promise<ResendResult> {
   try {
     const res = await fetch(`${RESEND_API}/emails/batch`, {
       method: 'POST',
+      // Sem limite, um Resend lento prende a Server Action e, com ela, a fila
+      // de ações do browser (o Next corre-as uma de cada vez).
+      signal: AbortSignal.timeout(10000),
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
