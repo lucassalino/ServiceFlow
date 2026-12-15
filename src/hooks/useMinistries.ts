@@ -30,6 +30,7 @@ export function useCreateMinistry() {
   return useMutation({
     mutationFn: (payload: MinistryPayload) =>
       createMinistryAction(activeOrg!.id, payload).then(unwrapPlanGuarded),
+    // Devolve a promessa: quem chama espera pela lista atualizada antes de voltar ao ecrã anterior.
     onSuccess: () => qc.invalidateQueries({ queryKey: ['ministries', activeOrg?.id] }),
   });
 }
@@ -40,6 +41,7 @@ export function useUpdateMinistry() {
   return useMutation({
     mutationFn: ({ id, ...payload }: MinistryPayload & { id: string }) =>
       updateMinistryAction(id, payload).then(unwrapLockGuarded),
+    // Devolve a promessa: quem chama espera pela lista atualizada antes de voltar ao ecrã anterior.
     onSuccess: () => qc.invalidateQueries({ queryKey: ['ministries', activeOrg?.id] }),
   });
 }
@@ -50,6 +52,7 @@ export function useToggleMinistryActive() {
   return useMutation({
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
       toggleMinistryActiveAction(id, isActive),
+    // Devolve a promessa: quem chama espera pela lista atualizada antes de voltar ao ecrã anterior.
     onSuccess: () => qc.invalidateQueries({ queryKey: ['ministries', activeOrg?.id] }),
   });
 }
@@ -59,6 +62,7 @@ export function useImportPresetMinistries() {
   const { activeOrg } = useOrgStore();
   return useMutation({
     mutationFn: () => importPresetMinistriesAction(activeOrg!.id),
+    // Devolve a promessa: quem chama espera pela lista atualizada antes de voltar ao ecrã anterior.
     onSuccess: () => qc.invalidateQueries({ queryKey: ['ministries', activeOrg?.id] }),
   });
 }
@@ -68,6 +72,7 @@ export function useDeleteMinistry() {
   const { activeOrg } = useOrgStore();
   return useMutation({
     mutationFn: (id: string) => deleteMinistryAction(id),
+    // Devolve a promessa: quem chama espera pela lista atualizada antes de voltar ao ecrã anterior.
     onSuccess: () => qc.invalidateQueries({ queryKey: ['ministries', activeOrg?.id] }),
   });
 }

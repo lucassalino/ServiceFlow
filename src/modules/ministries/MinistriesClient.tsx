@@ -52,6 +52,11 @@ export function MinistriesClient() {
   const [deleteTarget, setDeleteTarget] = useState<Ministry | null>(null);
   const [formMode, setFormMode] = useState<'create' | Ministry | null>(null);
 
+  // Os painéis guardam o ministério que foi aberto; mostramos sempre a versão
+  // mais recente da lista, para que funções criadas ou apagadas apareçam logo,
+  // sem ter de sair e voltar a entrar.
+  const latest = (m: Ministry) => ministries.find((x) => x.id === m.id) ?? m;
+
   async function handleToggle(m: Ministry) {
     try {
       await toggleActive.mutateAsync({ id: m.id, isActive: !m.is_active });
@@ -97,7 +102,7 @@ export function MinistriesClient() {
   if (membersMinistry) {
     return (
       <MinistryMembersPanel
-        ministry={membersMinistry}
+        ministry={latest(membersMinistry)}
         onBack={() => setMembersMinistry(null)}
       />
     );
@@ -108,12 +113,12 @@ export function MinistriesClient() {
     return (
       <>
         <MinistryDetailPanel
-          ministry={detailMinistry}
+          ministry={latest(detailMinistry)}
           isAdmin={isAdmin}
           canManage={canManage}
           onBack={() => setDetailMinistry(null)}
           onEdit={() => setMembersMinistry(detailMinistry)}
-          onEditProperties={() => setFormMode(detailMinistry)}
+          onEditProperties={() => setFormMode(latest(detailMinistry))}
           onToggle={() => handleToggle(detailMinistry)}
           onDelete={() => setDeleteTarget(detailMinistry)}
           togglePending={toggleActive.isPending && toggleActive.variables?.id === detailMinistry.id}

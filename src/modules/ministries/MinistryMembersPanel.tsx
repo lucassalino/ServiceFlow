@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useMinistryMembers, useOrgMembers } from '@/hooks/useMembers';
@@ -25,6 +26,7 @@ interface Props {
 
 export function MinistryMembersPanel({ ministry, onBack }: Props) {
   const color = ministry.color ?? 'var(--wis-blue)';
+  const qc = useQueryClient();
   const { data: orgMembers = [] } = useOrgMembers();
   const { data: existingData } = useMinistryMembers(ministry.id);
   const [members, setMembers] = useState<MemberEntry[]>([]);
@@ -64,6 +66,14 @@ export function MinistryMembersPanel({ ministry, onBack }: Props) {
     setSaving(true);
     try {
       await upsertMinistryMembersAction(ministry.id, members);
+      // Atualiza já as listas que mostram membros e funções deste ministério
+      // (detalhe do ministério, escalas, criação de eventos), sem sair do ecrã.
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['ministry-members'] }),
+        qc.invalidateQueries({ queryKey: ['members'] }),
+        qc.invalidateQueries({ queryKey: ['member-ministries'] }),
+        qc.invalidateQueries({ queryKey: ['ministries'] }),
+      ]);
       toast.success('Participantes actualizados');
       onBack();
     } catch (e: unknown) {
