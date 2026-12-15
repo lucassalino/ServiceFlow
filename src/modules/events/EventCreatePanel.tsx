@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import {
   ArrowLeft, ArrowRight, ImagePlus, X, ZoomIn, Search,
   Check, Users, LayoutGrid, ListMusic,
-  CalendarDays, Music2, Clock, Plus, FileUp, Shuffle,
+  CalendarDays, Music2, Clock, Plus, FileUp, Shuffle, Copy as CopyIcon,
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useOrgStore } from '@/stores/orgStore';
@@ -21,14 +21,14 @@ import { useOrgFamilies } from '@/hooks/useFamily';
 import { FamilySchedulingHints } from './FamilySchedulingHints';
 import { uploadEventImageAction } from '@/actions/events';
 import { compressImage } from '@/lib/image-compress';
-import { setupEventScheduleAction, setupEventSetlistAction, setupEventTimelineAction } from '@/actions/schedule';
+import { fetchEventSetupAction, setupEventScheduleAction, setupEventSetlistAction, setupEventTimelineAction } from '@/actions/schedule';
 import { pickRandomSetlistAction } from '@/actions/songs';
 import { unwrapLockGuarded } from '@/lib/downgrade-lock';
 import { MinistryTeamCard } from './MinistryTeamCard';
 import { SONG_KEYS } from '@/lib/constants';
 import { findConflictingUnavailability, describeUnavailability } from '@/lib/availability';
 import { fetchMinistryMembersAction } from '@/actions/members';
-import type { Ministry, Song } from '@/types/models';
+import type { Event, Ministry, Song } from '@/types/models';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -84,8 +84,8 @@ const rowBase: React.CSSProperties = {
 
 // ── Sidebar step list ─────────────────────────────────────────────────────────
 
-function Sidebar({ current, onBack, onStepClick, maxStepReached }: {
-  current: number; onBack: () => void;
+function Sidebar({ current, onBack, onStepClick, maxStepReached, title = 'Novo Evento' }: {
+  current: number; onBack: () => void; title?: string;
   onStepClick: (step: number) => void;
   maxStepReached: number;
 }) {
@@ -113,7 +113,7 @@ function Sidebar({ current, onBack, onStepClick, maxStepReached }: {
       </button>
 
       <h1 style={{ fontSize: '1.35rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--wis-text)', marginBottom: '0.25rem' }}>
-        Novo Evento
+        {title}
       </h1>
       <p style={{ fontSize: '0.8rem', color: 'var(--wis-text-3)', marginBottom: '2rem' }}>
         Passo {current} de {STEPS.length}
@@ -220,9 +220,17 @@ function SaveBar({ step, totalSteps, onCancel, onPrev, onNext, saving }: {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-interface Props { onBack: () => void }
+interface Props {
+  onBack: () => void;
+  /**
+   * Duplicar: o assistente abre preenchido com os dados deste evento
+   * (informações, capa, ministérios, integrantes, setlist e roteiro). A data
+   * e a hora ficam vazias e são obrigatórias; o novo evento começa em rascunho.
+   */
+  duplicateFrom?: Event | null;
+}
 
-export function EventCreatePanel({ onBack }: Props) {
+export function EventCreatePanel({ onBack, duplicateFrom }: Props) {
   const { activeOrg } = useOrgStore();
   const qc = useQueryClient();
   const { data: familyLinks } = useOrgFamilies(activeOrg?.id);
@@ -238,7 +246,7 @@ export function EventCreatePanel({ onBack }: Props) {
   const [saving, setSaving] = useState(false);
 
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(duplicateFrom?.cover_image_url ?? null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -272,8 +280,33 @@ export function EventCreatePanel({ onBack }: Props) {
 
   const { register, handleSubmit, setValue, watch, trigger, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: zodResolver(schema) as never,
-    defaultValues: { name: '', date: '', time: '', arrival_time: '', location: '', description: '', observations: '', is_published: false },
+    defaultValues: duplicateFrom
+      ? {
+          name: duplicateFrom.name, date: '', time: '',
+          arrival_time: duplicateFrom.arrival_time ?? '', location: duplicateFrom.location ?? '',
+          description: duplicateFrom.description ?? '', observations: duplicateFrom.observations ?? '',
+          is_published: false,
+        }
+      : { name: '', date: '', time: '', arrival_time: '', location: '', description: '', observations: '', is_published: false },
   });
+  // Duplicar: carrega ministérios, integrantes (com funções), setlist e roteiro do original.
+  useEffect(() => {
+    if (!duplicateFrom) return;
+    let cancelled = false;
+    fetchEventSetupAction(duplicateFrom.id)
+      .then((setup) => {
+        if (cancelled) return;
+        setSelectedMinistryIds(setup.ministryIds);
+        setMembersByMinistry(setup.membersByMinistry);
+        setSelectedSongIds(setup.songIds);
+        setSongKeys(setup.songKeys);
+        setSongNotes(setup.songNotes);
+        setTimelineItems(setup.timeline);
+      })
+      .catch(() => toast.error('Não foi possível copiar a escala e a setlist do evento original.'));
+    return () => { cancelled = true; };
+  }, [duplicateFrom]);
+
   const isPublished = watch('is_published');
   const watchedDate = watch('date');
   const watchedTime = watch('time');
@@ -416,7 +449,9 @@ export function EventCreatePanel({ onBack }: Props) {
       if (!activeOrg?.id) { toast.error('Organização não encontrada'); return; }
       setSaving(true);
       try {
-        let coverImageUrl: string | null = null;
+        // Duplicar: sem imagem nova, mantém a capa do original (se não foi removida).
+        let coverImageUrl: string | null = duplicateFrom?.cover_image_url && imagePreview === duplicateFrom.cover_image_url
+          ? duplicateFrom.cover_image_url : null;
         if (imageFile) {
           const fd = new FormData();
           fd.append('file', await compressImage(imageFile));
@@ -436,7 +471,7 @@ export function EventCreatePanel({ onBack }: Props) {
         if (selectedSongIds.length > 0) await setupEventSetlistAction(ev.id, selectedSongIds, songKeys, songNotes);
         if (timelineItems.length > 0) await setupEventTimelineAction(ev.id, timelineItems);
         qc.invalidateQueries({ queryKey: ['events'] });
-        toast.success('Evento criado com sucesso');
+        toast.success(duplicateFrom ? 'Evento duplicado como rascunho' : 'Evento criado com sucesso');
         onBack();
       } catch (e: unknown) {
         reportError(e, 'Erro ao guardar');
@@ -514,7 +549,7 @@ export function EventCreatePanel({ onBack }: Props) {
       <div className="dash-purple-bg ep-layout">
 
         {/* ── Sidebar ──────────────────────────────────────────────────── */}
-        <Sidebar current={step} onBack={onBack} onStepClick={goToStep} maxStepReached={maxStepReached} />
+        <Sidebar current={step} onBack={onBack} onStepClick={goToStep} maxStepReached={maxStepReached} title={duplicateFrom ? 'Duplicar evento' : 'Novo Evento'} />
 
         {/* ── Content ──────────────────────────────────────────────────── */}
         <div className="ep-main">
@@ -561,6 +596,15 @@ export function EventCreatePanel({ onBack }: Props) {
           {/* ─── Step 1: Informações ──────────────────────────────────── */}
           {step === 1 && (
             <form ref={formRef} onSubmit={(e) => { e.preventDefault(); handleNext(); }} className="dark-inputs">
+              {duplicateFrom && (
+                <div className="ep-dup-note">
+                  <CopyIcon style={{ width: '1rem', height: '1rem', flexShrink: 0 }} />
+                  <span>
+                    A duplicar <strong>{duplicateFrom.name}</strong>. Escolhe a <strong>data</strong> e a <strong>hora</strong> do novo
+                    evento; ministérios, integrantes, setlist e roteiro já vêm copiados e podes alterá-los nos passos seguintes.
+                  </span>
+                </div>
+              )}
               <div className="ep-two-col">
 
                 {/* Left column */}

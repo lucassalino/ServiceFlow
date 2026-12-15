@@ -2345,3 +2345,12 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
   .lg-toc ol { columns: 1; }
   .lg-contacts { grid-template-columns: 1fr; }
 }
+
+/* Aviso no passo 1 ao duplicar um evento */
+.ep-dup-note {
+  display: flex; align-items: flex-start; gap: .6rem; margin-bottom: 1.5rem; padding: .85rem 1rem;
+  border-radius: .75rem; font-size: .85rem; line-height: 1.5;
+  background: var(--wis-blue-soft); border: 1px solid var(--wis-blue-border); color: var(--wis-text-2);
+}
+.ep-dup-note svg { color: var(--wis-blue); margin-top: .15rem; }
+.ep-dup-note strong { color: var(--wis-text); }

@@ -75,6 +75,7 @@ export function EventsClient({ orgId: _orgId }: Props) {
   const canManage = role === 'admin' || role === 'leader'; // criar/editar
 
   const [createMode, setCreateMode] = useState(false);
+  const [duplicateFrom, setDuplicateFrom] = useState<Event | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Event | null>(null);
   const [detailEvent, setDetailEvent] = useState<Event | null>(null);
   const [editMode, setEditMode] = useState(false);
@@ -148,7 +149,8 @@ export function EventsClient({ orgId: _orgId }: Props) {
 
   /* ── Create panel ────────────────────────────────────────────────────── */
   if (createMode) {
-    return <EventCreatePanel onBack={() => setCreateMode(false)} />;
+    return <EventCreatePanel duplicateFrom={duplicateFrom}
+      onBack={() => { setCreateMode(false); setDuplicateFrom(null); }} />;
   }
 
   /* ── Edit panel ──────────────────────────────────────────────────────── */
@@ -170,6 +172,7 @@ export function EventsClient({ orgId: _orgId }: Props) {
           isAdmin={isAdmin}
           canManage={canManage}
           onEdit={() => handleEdit(detailEvent)}
+          onDuplicate={canManage ? () => { setDuplicateFrom(detailEvent); setDetailEvent(null); setCreateMode(true); } : undefined}
         />
     );
   }

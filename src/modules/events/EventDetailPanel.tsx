@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Calendar, Clock, MapPin, Check, X, Minus, Music2, Youtube, ExternalLink, Users, ListMusic, Timer, Printer, CalendarPlus, GripVertical, ChevronDown, ClipboardList, FileText, History, Pencil } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, MapPin, Check, X, Minus, Music2, Youtube, ExternalLink, Users, ListMusic, Timer, Printer, CalendarPlus, GripVertical, ChevronDown, ClipboardList, FileText, History, Pencil, Copy } from 'lucide-react';
 import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -40,9 +40,11 @@ interface Props {
   isAdmin: boolean;
   canManage?: boolean;
   onEdit: () => void;
+  /** Abre o assistente de criação com os dados deste evento (data e hora em branco). */
+  onDuplicate?: () => void;
 }
 
-export function EventDetailPanel({ event, onBack, isAdmin, canManage = isAdmin, onEdit }: Props) {
+export function EventDetailPanel({ event, onBack, isAdmin, canManage = isAdmin, onEdit, onDuplicate }: Props) {
   const { activeMembership, activeOrg } = useOrgStore();
   const currentUserId = activeMembership?.user_id;
   const [tab, setTab] = useState<'team' | 'setlist' | 'roteiro' | 'historico'>('team');
@@ -113,6 +115,24 @@ export function EventDetailPanel({ event, onBack, isAdmin, canManage = isAdmin, 
                 <Pencil style={{ width: '0.875rem', height: '0.875rem' }} />
                 Editar evento
               </button>
+              {onDuplicate && (
+                <button onClick={onDuplicate} title="Criar um evento igual a este noutra data" style={{
+                  display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
+                  padding: '0.375rem 0.875rem',
+                  fontSize: '0.775rem', fontWeight: 500,
+                  background: 'var(--wis-surface-3)',
+                  border: '1px solid var(--wis-border-strong)',
+                  borderRadius: '0.5rem',
+                  color: 'var(--wis-text)', cursor: 'pointer',
+                  transition: 'background 0.12s',
+                }}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--wis-surface-4)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--wis-surface-3)')}
+                >
+                  <Copy style={{ width: '0.875rem', height: '0.875rem' }} />
+                  Duplicar
+                </button>
+              )}
             </div>
           )}
         </div>
