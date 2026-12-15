@@ -228,9 +228,11 @@ interface Props {
    * e a hora ficam vazias e são obrigatórias; o novo evento começa em rascunho.
    */
   duplicateFrom?: Event | null;
+  /** Chamado com o evento criado (em vez de onBack), para o abrir de imediato. */
+  onCreated?: (event: Event) => void;
 }
 
-export function EventCreatePanel({ onBack, duplicateFrom }: Props) {
+export function EventCreatePanel({ onBack, duplicateFrom, onCreated }: Props) {
   const { activeOrg } = useOrgStore();
   const qc = useQueryClient();
   const { data: familyLinks } = useOrgFamilies(activeOrg?.id);
@@ -472,7 +474,9 @@ export function EventCreatePanel({ onBack, duplicateFrom }: Props) {
         if (timelineItems.length > 0) await setupEventTimelineAction(ev.id, timelineItems);
         qc.invalidateQueries({ queryKey: ['events'] });
         toast.success(duplicateFrom ? 'Evento duplicado como rascunho' : 'Evento criado com sucesso');
-        onBack();
+        // Abre o evento criado: fica claro onde está, mesmo que a data já tenha passado
+        // (a lista abre em "Próximos" e esconderia um evento passado).
+        if (onCreated) onCreated(ev); else onBack();
       } catch (e: unknown) {
         reportError(e, 'Erro ao guardar');
       } finally {
@@ -622,6 +626,11 @@ export function EventCreatePanel({ onBack, duplicateFrom }: Props) {
                     <div className="space-y-1.5">
                       <Label>Data <span style={{ color: 'var(--wis-danger)' }}>*</span></Label>
                       <DateField value={watch('date') ?? ''} onChange={(v) => setValue('date', v, { shouldValidate: true, shouldDirty: true })} invalid={!!errors.date} />
+                      {watchedDate && watchedDate < new Date().toLocaleDateString('sv-SE') && (
+                        <p style={{ fontSize: '0.75rem', color: 'var(--wis-warning)', marginTop: '0.35rem' }}>
+                          Esta data já passou — o evento vai ficar em «Passados».
+                        </p>
+                      )}
                       {errors.date && <p style={{ fontSize: '0.75rem', color: 'var(--wis-danger)' }}>{errors.date.message}</p>}
                     </div>
                     <div className="space-y-1.5">

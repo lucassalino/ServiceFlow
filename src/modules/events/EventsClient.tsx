@@ -150,7 +150,8 @@ export function EventsClient({ orgId: _orgId }: Props) {
   /* ── Create panel ────────────────────────────────────────────────────── */
   if (createMode) {
     return <EventCreatePanel duplicateFrom={duplicateFrom}
-      onBack={() => { setCreateMode(false); setDuplicateFrom(null); }} />;
+      onBack={() => { setCreateMode(false); setDuplicateFrom(null); }}
+      onCreated={(ev) => { setCreateMode(false); setDuplicateFrom(null); setDetailEvent(ev); }} />;
   }
 
   /* ── Edit panel ──────────────────────────────────────────────────────── */
