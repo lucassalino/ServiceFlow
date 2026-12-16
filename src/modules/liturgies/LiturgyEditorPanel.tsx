@@ -1,9 +1,9 @@
 'use client';
 
+import { FieldError } from '@/components/FieldError';
 import { DateField } from '@/components/ui/date-time-field';
 import { useState } from 'react';
 import { ArrowLeft, Plus, Trash2, GripVertical, Save, ClipboardList } from 'lucide-react';
-import { toast } from 'sonner';
 import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -90,11 +90,10 @@ export function LiturgyEditorPanel({ liturgy, onClose }: Props) {
     setMoments((prev) => prev.filter((_, i) => i !== index));
   }
 
+  const [vErr, setVErr] = useState<Record<string, string>>({});
   async function handleSave() {
-    if (!name.trim()) {
-      toast.error('Dá um nome ao roteiro');
-      return;
-    }
+    if (!name.trim()) { setVErr({ name: 'Dá um nome ao roteiro' }); return; }
+    setVErr({});
     const payload = {
       name: name.trim(),
       event_id: eventId || null,
@@ -162,6 +161,7 @@ export function LiturgyEditorPanel({ liturgy, onClose }: Props) {
             <Label htmlFor="lit-name">Nome do culto</Label>
             <Input id="lit-name" value={name} onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Culto de Domingo" />
+            <FieldError message={vErr.name} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="lit-date">Data</Label>

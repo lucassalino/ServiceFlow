@@ -1,8 +1,8 @@
 'use client';
 
+import { FieldError } from '@/components/FieldError';
 import { useState } from 'react';
 import { ArrowLeft, Plus, X, Check } from 'lucide-react';
-import { toast } from 'sonner';
 import { useCreateMinistry, useUpdateMinistry } from '@/hooks/useMinistries';
 import {
   MEMBER_FUNCTIONS, MINISTRY_COLORS,
@@ -37,6 +37,7 @@ export function MinistryFormPanel({ ministry, onBack }: Props) {
 
   const saving = createMinistry.isPending || updateMinistry.isPending;
 
+  const [vErr, setVErr] = useState<Record<string, string>>({});
   const customFunctions = functions.filter(isCustomFunction);
 
   function toggleCatalogFn(key: string) {
@@ -45,10 +46,11 @@ export function MinistryFormPanel({ ministry, onBack }: Props) {
 
   function addCustomFunction() {
     const label = customLabel.trim();
-    if (!label) { toast.error('Escreve o nome da função'); return; }
+    if (!label) { setVErr({ fn: 'Escreve o nome da função' }); return; }
     const encoded = encodeCustomFunction(customEmoji, label);
     // Evitar duplicados (mesmo emoji + label)
-    if (functions.includes(encoded)) { toast.error('Essa função já existe'); return; }
+    if (functions.includes(encoded)) { setVErr({ fn: 'Essa função já existe neste ministério' }); return; }
+    setVErr({});
     setFunctions((prev) => [...prev, encoded]);
     setCustomLabel('');
   }
@@ -58,7 +60,7 @@ export function MinistryFormPanel({ ministry, onBack }: Props) {
   }
 
   async function handleSave() {
-    if (!name.trim()) { toast.error('Escreve o nome do ministério'); return; }
+    if (!name.trim()) { setVErr({ name: 'Escreve o nome do ministério' }); return; }
     const payload = { name: name.trim(), icon, color, functions };
     try {
       if (isEdit && ministry) {
@@ -115,6 +117,7 @@ export function MinistryFormPanel({ ministry, onBack }: Props) {
               autoFocus
               style={inputStyle}
             />
+            <FieldError message={vErr.name} />
           </div>
         </div>
 
@@ -187,6 +190,7 @@ export function MinistryFormPanel({ ministry, onBack }: Props) {
                 Adicionar
               </button>
             </div>
+            <FieldError message={vErr.fn} />
 
             {/* Lista de funções personalizadas criadas */}
             {customFunctions.length > 0 && (

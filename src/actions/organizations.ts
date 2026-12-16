@@ -24,14 +24,15 @@ export async function fetchOrgMembershipsAction(): Promise<(OrganizationMember &
 }
 
 /** Faz upload do logótipo da organização e grava o URL. Só admins. */
-export async function uploadOrgLogoAction(formData: FormData): Promise<string> {
+// Devolve o motivo em vez de lançar: o Next apaga mensagens de erro em produção.
+export async function uploadOrgLogoAction(formData: FormData): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) throw new Error('Sessão expirada');
+  if (authError || !user) return { ok: false, message: 'Sessão expirada — entra novamente.' };
 
   const file = formData.get('file') as File | null;
   const orgId = formData.get('orgId') as string | null;
-  if (!file || !orgId) throw new Error('Ficheiro em falta');
+  if (!file || !orgId) return { ok: false, message: 'Escolhe uma imagem para o logótipo.' };
 
   const admin = getAdmin();
 
@@ -40,7 +41,7 @@ export async function uploadOrgLogoAction(formData: FormData): Promise<string> {
     .from('organization_members').select('role')
     .eq('org_id', orgId).eq('user_id', user.id).single();
   if ((membership as { role?: string } | null)?.role !== 'admin') {
-    throw new Error('Apenas administradores podem alterar o logótipo');
+    return { ok: false, message: 'Só o administrador pode alterar o logótipo.' };
   }
 
   const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
@@ -49,7 +50,7 @@ export async function uploadOrgLogoAction(formData: FormData): Promise<string> {
   const { error: uploadError } = await admin.storage
     .from('avatars')
     .upload(path, buffer, { contentType: file.type, upsert: true });
-  if (uploadError) throw new Error(uploadError.message);
+  if (uploadError) return { ok: false, message: 'Não foi possível enviar a imagem. Usa JPEG, PNG ou WebP até 2 MB.' };
 
   const { data } = admin.storage.from('avatars').getPublicUrl(path);
   const logoUrl = `${data.publicUrl}?t=${Date.now()}`;
@@ -58,9 +59,9 @@ export async function uploadOrgLogoAction(formData: FormData): Promise<string> {
     .from('organizations')
     .update({ logo_url: logoUrl, updated_at: new Date().toISOString() })
     .eq('id', orgId);
-  if (updErr) throw new Error(updErr.message);
+  if (updErr) return { ok: false, message: 'Não foi possível guardar o logótipo.' };
 
-  return logoUrl;
+  return { ok: true, url: logoUrl };
 }
 
 export async function leaveOrganizationAction(orgId: string): Promise<{ error?: string; needsDelete?: boolean }> {

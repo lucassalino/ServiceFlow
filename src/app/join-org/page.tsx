@@ -1,5 +1,6 @@
 'use client';
 
+import { reportError } from '@/stores/errorDialogStore';
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -47,7 +48,7 @@ function JoinOrgForm() {
       if (result?.error) toast.error(result.error);
     } catch (err) {
       if (err && typeof err === 'object' && 'digest' in err) throw err;
-      toast.error('Ocorreu um erro inesperado');
+      reportError(err, 'Não foi possível concluir. Tenta de novo.');
     } finally {
       setLoading(false);
     }

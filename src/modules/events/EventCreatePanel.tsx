@@ -1,5 +1,6 @@
 'use client';
 
+import { FieldError } from '@/components/FieldError';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { DateField, TimeField } from '@/components/ui/date-time-field';
@@ -286,6 +287,7 @@ export function EventCreatePanel({ onBack, duplicateFrom, onCreated }: Props) {
   }
   const [newTimelineTime, setNewTimelineTime] = useState('');
   const [newTimelineTitle, setNewTimelineTitle] = useState('');
+  const [timelineErr, setTimelineErr] = useState<string | null>(null);
 
   const { register, handleSubmit, setValue, watch, trigger, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: zodResolver(schema) as never,
@@ -435,8 +437,9 @@ export function EventCreatePanel({ onBack, duplicateFrom, onCreated }: Props) {
   }
 
   function addTimelineItem() {
+    setTimelineErr(null);
     if (!newTimelineTime || !newTimelineTitle.trim()) {
-      toast.error('Preenche a hora e o título do momento');
+      setTimelineErr(!newTimelineTime ? 'Escolhe a hora do momento' : 'Escreve o título do momento');
       return;
     }
     setTimelineItems((prev) =>
@@ -1005,6 +1008,7 @@ export function EventCreatePanel({ onBack, duplicateFrom, onCreated }: Props) {
                   />
                 </div>
               </div>
+              <FieldError message={timelineErr} />
               <button type="button" onClick={addTimelineItem} style={{ ...ghostBtn, alignSelf: 'flex-start' }}>
                 <Plus style={{ width: '0.875rem', height: '0.875rem' }} />
                 Adicionar momento

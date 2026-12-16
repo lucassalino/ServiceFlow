@@ -1,5 +1,6 @@
 'use client';
 
+import { FieldError } from '@/components/FieldError';
 import { useState } from 'react';
 import { Megaphone, Plus, Pin, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -201,11 +202,13 @@ function AnnouncementFormDialog({
 
   const isPending = createAnnouncement.isPending || updateAnnouncement.isPending;
 
+  const [vErr, setVErr] = useState<Record<string, string>>({});
   async function handleSubmit() {
-    if (!title.trim() || !body.trim()) {
-      toast.error('Preenche o título e o texto do recado');
-      return;
-    }
+    const errs: Record<string, string> = {};
+    if (!title.trim()) errs.title = 'Escreve o título do recado';
+    if (!body.trim()) errs.body = 'Escreve o texto do recado';
+    setVErr(errs);
+    if (Object.keys(errs).length) return;
     try {
       if (isEdit) {
         await updateAnnouncement.mutateAsync({ id: (target as Announcement).id, title: title.trim(), body: body.trim(), pinned });
@@ -228,10 +231,12 @@ function AnnouncementFormDialog({
           <div className="space-y-1.5">
             <Label htmlFor="ann-title">Título</Label>
             <Input id="ann-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Regras de uso do equipamento" />
+            <FieldError message={vErr.title} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="ann-body">Texto</Label>
-            <Textarea id="ann-body" value={body} onChange={(e) => setBody(e.target.value)} rows={5} placeholder="Escreva o aviso aqui…" />
+            <Textarea id="ann-body" value={body} onChange={(e) => setBody(e.target.value)} rows={5} placeholder="Escreve o aviso aqui…" />
+            <FieldError message={vErr.body} />
           </div>
           <label className="flex items-center gap-2 cursor-pointer">
             <Checkbox checked={pinned} onCheckedChange={(v) => setPinned(v === true)} />

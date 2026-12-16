@@ -85,15 +85,15 @@ export async function fetchDowngradeLockStateAction(orgId: string): Promise<Down
  */
 export async function chooseDowngradeSurvivorsAction(
   orgId: string, ministryId: string | null, memberIds: string[],
-): Promise<void> {
+): Promise<{ ok: true } | { ok: false; message: string }> {
   const admin = await requireOrgAdmin(orgId);
 
   const { data: sub } = await admin.from('org_subscriptions').select('status').eq('org_id', orgId).single();
   if (sub?.status !== 'downgraded_locked') {
-    throw new Error('Esta organização não está despromovida — não há nada para escolher.');
+    return { ok: false, message: 'Esta organização já não está limitada — não há nada para escolher.' };
   }
   if (memberIds.length > 10) {
-    throw new Error('Só podes escolher até 10 pessoas.');
+    return { ok: false, message: 'Só podes escolher até 10 pessoas.' };
   }
 
   const { error } = await admin.from('organizations').update({
@@ -101,5 +101,6 @@ export async function chooseDowngradeSurvivorsAction(
     active_member_ids: memberIds,
     updated_at: new Date().toISOString(),
   }).eq('id', orgId);
-  if (error) throw new Error(error.message);
+  if (error) return { ok: false, message: 'Não foi possível guardar a escolha.' };
+  return { ok: true };
 }

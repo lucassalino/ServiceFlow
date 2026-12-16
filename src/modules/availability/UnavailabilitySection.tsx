@@ -1,5 +1,6 @@
 'use client';
 
+import { FieldError } from '@/components/FieldError';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Plus, X, CalendarOff } from 'lucide-react';
@@ -51,24 +52,26 @@ export function UnavailabilitySection() {
     ? (isLastWeekdayOfMonth(recurringDate) ? -1 : nthWeekdayOfMonth(recurringDate))
     : 1;
   const effectiveNth = nth ?? autoNth;
+  const [dateErr, setDateErr] = useState<string | null>(null);
 
   async function handleAdd() {
+    setDateErr(null);
     try {
       if (kind === 'date_range') {
-        if (!startDate || !endDate) { toast.error('Escolhe a data inicial e a final'); return; }
-        if (endDate < startDate) { toast.error('A data final tem de ser depois da inicial'); return; }
+        if (!startDate || !endDate) { setDateErr('Escolhe a data inicial e a final'); return; }
+        if (endDate < startDate) { setDateErr('A data final tem de ser depois da inicial'); return; }
         await addUnavailability.mutateAsync({
           kind: 'date_range', startDate, endDate, reason: reason.trim() || null,
         });
       } else if (kind === 'weekly') {
-        if (!recurringDate) { toast.error('Escolhe uma data para indicar o dia da semana'); return; }
+        if (!recurringDate) { setDateErr('Escolhe uma data para indicar o dia da semana'); return; }
         await addUnavailability.mutateAsync({
           kind: 'weekly', weekday: weekdayFromDateStr(recurringDate),
           period: period === 'all' ? null : period,
           reason: reason.trim() || null,
         });
       } else {
-        if (!recurringDate) { toast.error('Escolhe uma data para indicar o dia da semana'); return; }
+        if (!recurringDate) { setDateErr('Escolhe uma data para indicar o dia da semana'); return; }
         await addUnavailability.mutateAsync({
           kind: 'monthly_nth',
           weekday: weekdayFromDateStr(recurringDate),
@@ -151,6 +154,7 @@ export function UnavailabilitySection() {
             onChange={({ start, end }) => { setStartDate(start); setEndDate(end); }}
             placeholder="Escolhe o período"
           />
+          <FieldError message={dateErr} />
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: kind === 'monthly_nth' ? '1fr 1fr 1fr' : '1fr 1fr', gap: '0.875rem' }}
@@ -159,6 +163,7 @@ export function UnavailabilitySection() {
           <div className="space-y-1.5">
             <Label>Dia da semana</Label>
             <DatePicker value={recurringDate} onChange={setRecurringDate} placeholder="Escolhe uma data" />
+            <FieldError message={dateErr} />
             {recurringDate && kind === 'weekly' && (
               <p style={{ fontSize: '0.72rem', color: 'var(--wis-text-3)' }}>
                 Repete todas as {WEEKDAY_LABELS[weekdayFromDateStr(recurringDate)]}s

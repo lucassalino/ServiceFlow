@@ -170,7 +170,9 @@ export function SettingsClient({ orgId }: Props) {
       const fd = new FormData();
       fd.append('file', new File([blob], 'logo.webp', { type: 'image/webp' }));
       fd.append('orgId', activeOrg.id);
-      const logoUrl = await uploadOrgLogoAction(fd);
+      const up = await uploadOrgLogoAction(fd);
+      if (!up.ok) throw new Error(up.message);
+      const logoUrl = up.url;
       if (activeMembership) setActiveOrg({ ...activeOrg, logo_url: logoUrl }, activeMembership);
     } catch (err: unknown) {
       reportError(err, 'Erro ao carregar logótipo');
@@ -331,13 +333,12 @@ export function SettingsClient({ orgId }: Props) {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(codigo)
         .then(() => {
-          setCodeCopied(true);
+          setCodeCopied(true); // o botão passa a "Copiado" — dispensa toast
           setTimeout(() => setCodeCopied(false), 2000);
-          toast.success('Código copiado: ' + codigo);
         })
-        .catch(() => toast.message('Código: ' + codigo));
+        .catch(() => toast('Não foi possível copiar', { description: `Copia o código à mão: ${codigo}`, duration: 8000 }));
     } else {
-      toast.message('Código: ' + codigo);
+      toast('Não foi possível copiar', { description: `Copia o código à mão: ${codigo}`, duration: 8000 });
     }
   }
 

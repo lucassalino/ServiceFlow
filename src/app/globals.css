@@ -2394,3 +2394,6 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 }
 :root select { color-scheme: light; }
 .dark select { color-scheme: dark; }
+
+/* Mensagem de validação junto ao campo */
+.field-error { margin-top: 0.35rem; font-size: 0.78rem; line-height: 1.4; color: var(--wis-danger); }

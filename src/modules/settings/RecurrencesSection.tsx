@@ -1,5 +1,6 @@
 'use client';
 
+import { FieldError } from '@/components/FieldError';
 import { TimeField } from '@/components/ui/date-time-field';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -32,6 +33,7 @@ export function RecurrencesSection({ orgId: _orgId }: { orgId: string }) {
   const update = useUpdateRecurrence();
   const toggleActive = useToggleRecurrenceActive();
   const remove = useDeleteRecurrence();
+  const [deleteTarget, setDeleteTarget] = useState<EventRecurrence | null>(null);
 
   const [editing, setEditing] = useState<EventRecurrence | null | 'new'>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
@@ -47,9 +49,13 @@ export function RecurrencesSection({ orgId: _orgId }: { orgId: string }) {
     setEditing(r);
   }
 
+  const [vErr, setVErr] = useState<Record<string, string>>({});
   async function handleSave() {
-    if (!form.name.trim()) { toast.error('Dá um nome ao evento'); return; }
-    if (form.ministries.length === 0) { toast.error('Escolhe pelo menos um ministério'); return; }
+    const errs: Record<string, string> = {};
+    if (!form.name.trim()) errs.name = 'Dá um nome ao evento';
+    if (form.ministries.length === 0) errs.ministries = 'Escolhe pelo menos um ministério';
+    setVErr(errs);
+    if (Object.keys(errs).length) return;
     const payload: RecurrencePayload = {
       name: form.name.trim(), weekday: form.weekday, time: form.time,
       location: form.location.trim() || null, ministries: form.ministries,
@@ -166,12 +172,8 @@ export function RecurrencesSection({ orgId: _orgId }: { orgId: string }) {
                 </button>
                 <button
                   type="button" title="Eliminar" disabled={remove.isPending}
-                  onClick={async () => {
-                    if (!confirm(`Eliminar "${r.name}"? Os eventos já gerados não são apagados.`)) return;
-                    try { await remove.mutateAsync(r.id); toast.success('Eliminado'); }
-                    catch (e) { reportError(e, 'Erro'); }
-                  }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--wis-text-4)', padding: '0.3rem' }}
+                  onClick={() => setDeleteTarget(r)} aria-label={`Eliminar ${r.name}`}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--wis-text-3)', width: '2rem', height: '2rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '0.5rem' }}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -194,6 +196,7 @@ export function RecurrencesSection({ orgId: _orgId }: { orgId: string }) {
             <div className="space-y-1.5">
               <Label htmlFor="rec-name">Nome do evento</Label>
               <Input id="rec-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Culto de domingo" />
+              <FieldError message={vErr.name} />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -220,6 +223,7 @@ export function RecurrencesSection({ orgId: _orgId }: { orgId: string }) {
             <div className="space-y-2.5" style={{ borderTop: '1px solid var(--wis-border)', paddingTop: '1rem' }}>
               <div>
                 <Label>Ministérios que participam</Label>
+                <FieldError message={vErr.ministries} />
                 <p style={{ fontSize: '0.72rem', color: 'var(--wis-text-3)', marginTop: '0.2rem' }}>
                   Para cada ministério, escolhe as funções a preencher automaticamente — no máximo
                   uma pessoa por função. Sem funções escolhidas, o admin escala manualmente.
@@ -288,6 +292,27 @@ export function RecurrencesSection({ orgId: _orgId }: { orgId: string }) {
             <button type="button" className="dark-primary-btn" disabled={create.isPending || update.isPending} onClick={handleSave}>
               {create.isPending || update.isPending ? 'A guardar…' : 'Guardar'}
             </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Confirmar eliminação (antes era o confirm() do browser) */}
+      <Dialog open={!!deleteTarget} onOpenChange={(v) => { if (!v) setDeleteTarget(null); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader><DialogTitle>Eliminar recorrência?</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            «{deleteTarget?.name}» deixa de gerar eventos. Os eventos já gerados não são apagados.
+          </p>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>Cancelar</Button>
+            <Button variant="destructive" disabled={remove.isPending}
+              onClick={async () => {
+                if (!deleteTarget) return;
+                try { await remove.mutateAsync(deleteTarget.id); setDeleteTarget(null); }
+                catch (e) { reportError(e, 'Não foi possível eliminar a recorrência.'); }
+              }}>
+              {remove.isPending ? 'A eliminar…' : 'Eliminar'}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

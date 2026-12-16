@@ -1,5 +1,6 @@
 'use client';
 
+import { FieldError } from '@/components/FieldError';
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Copy, Plus, Trash2, Check, Users, Share2, Mail, X, Loader2 } from 'lucide-react';
@@ -63,6 +64,7 @@ export function MembersClient() {
   const deleteInvite = useDeleteInvite();
   const [inviteName, setInviteName] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteErrors, setInviteErrors] = useState<{ name?: string; email?: string }>({});
 
   const [removeTarget, setRemoveTarget] = useState<MemberWithProfile | null>(null);
   const [detailMember, setDetailMember] = useState<MemberWithProfile | null>(null);
@@ -71,18 +73,12 @@ export function MembersClient() {
     if (!activeOrg?.id) return;
     const nome = inviteName.trim();
     const email = inviteEmail.trim();
-    if (!nome) {
-      toast.error('Escreve o nome da pessoa');
-      return;
-    }
-    if (!email) {
-      toast.error('Escreve o email da pessoa');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error('Email inválido');
-      return;
-    }
+    const errs: { name?: string; email?: string } = {};
+    if (!nome) errs.name = 'Escreve o nome da pessoa';
+    if (!email) errs.email = 'Escreve o email da pessoa';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = 'Este email não parece válido';
+    setInviteErrors(errs);
+    if (errs.name || errs.email) return;
     try {
       const res = await createInvite.mutateAsync({ orgId: activeOrg.id, name: inviteName, email: inviteEmail });
       if (res.alreadyRegistered) {
@@ -120,13 +116,12 @@ export function MembersClient() {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(codigo)
         .then(() => {
-          setCopied(true);
+          setCopied(true); // o botão passa a "Copiado" — dispensa toast
           setTimeout(() => setCopied(false), 2000);
-          toast.success('Código copiado: ' + codigo);
         })
-        .catch(() => toast.message('Código: ' + codigo));
+        .catch(() => toast('Não foi possível copiar', { description: `Copia o código à mão: ${codigo}`, duration: 8000 }));
     } else {
-      toast.message('Código: ' + codigo);
+      toast('Não foi possível copiar', { description: `Copia o código à mão: ${codigo}`, duration: 8000 });
     }
   }
 
@@ -375,13 +370,17 @@ export function MembersClient() {
             <div className="space-y-1.5">
               <Label htmlFor="inv-name">Nome</Label>
               <Input id="inv-name" placeholder="Nome da pessoa"
-                value={inviteName} onChange={(e) => setInviteName(e.target.value)} />
+                value={inviteName} aria-invalid={!!inviteErrors.name || undefined}
+                onChange={(e) => { setInviteName(e.target.value); setInviteErrors((x) => ({ ...x, name: undefined })); }} />
+              <FieldError message={inviteErrors.name} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="inv-email">Email</Label>
               <Input id="inv-email" type="email" placeholder="email@exemplo.com"
-                value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)}
+                value={inviteEmail} aria-invalid={!!inviteErrors.email || undefined}
+                onChange={(e) => { setInviteEmail(e.target.value); setInviteErrors((x) => ({ ...x, email: undefined })); }}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSendInvite(); } }} />
+              <FieldError message={inviteErrors.email} />
             </div>
             <Button onClick={handleSendInvite}
               disabled={createInvite.isPending || !inviteName.trim() || !inviteEmail.trim()}

@@ -1,8 +1,8 @@
 'use client';
 
+import { FieldError } from '@/components/FieldError';
 import { reportError } from '@/stores/errorDialogStore';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -13,20 +13,23 @@ export default function SetPasswordPage() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
+  const [errs, setErrs] = useState<{ pw?: string; pw2?: string }>({});
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (password.length < 8) { toast.error('A password deve ter pelo menos 8 caracteres'); return; }
-    if (password !== confirm) { toast.error('As passwords não coincidem'); return; }
+    const errs: { pw?: string; pw2?: string } = {};
+    if (password.length < 8) errs.pw = 'A palavra-passe deve ter pelo menos 8 caracteres';
+    else if (password !== confirm) errs.pw2 = 'As palavras-passe não coincidem';
+    setErrs(errs);
+    if (errs.pw || errs.pw2) return;
     setLoading(true);
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.updateUser({ password });
       if (error) { reportError(error, 'Não foi possível definir a palavra-passe.'); return; }
-      toast.success('Password definida! Bem-vindo(a) 🙌');
       window.location.href = '/';
-    } catch {
-      toast.error('Ocorreu um erro inesperado');
+    } catch (e) {
+      reportError(e, 'Não foi possível definir a palavra-passe.');
     } finally {
       setLoading(false);
     }
@@ -50,14 +53,16 @@ export default function SetPasswordPage() {
 
           <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="pw">Password</Label>
+              <Label htmlFor="pw">Palavra-passe</Label>
               <Input id="pw" type="password" placeholder="••••••••" autoComplete="new-password"
-                value={password} onChange={(e) => setPassword(e.target.value)} />
+                value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!errs.pw || undefined} />
+              <FieldError message={errs.pw} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="pw2">Confirmar password</Label>
+              <Label htmlFor="pw2">Confirmar palavra-passe</Label>
               <Input id="pw2" type="password" placeholder="••••••••" autoComplete="new-password"
-                value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+                value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-invalid={!!errs.pw2 || undefined} />
+              <FieldError message={errs.pw2} />
             </div>
             <Button type="submit" disabled={loading} className="w-full mt-1">
               {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}

@@ -176,7 +176,7 @@ function PersonDialog({
 
   async function handleSubmit() {
     if (mode === 'add') {
-      if (!selectedUserId) { toast.error('Seleciona uma pessoa'); return; }
+      if (!selectedUserId) return; // o botão fica desativado sem pessoa escolhida
       try {
         await addPerson.mutateAsync({ eventMinistryId, userId: selectedUserId, functions: selectedFunctions });
         setSelectedUserId(null);

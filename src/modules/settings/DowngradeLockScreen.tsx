@@ -1,5 +1,6 @@
 'use client';
 
+import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -50,10 +51,7 @@ export function DowngradeLockScreen({ orgId }: Props) {
   function toggleMember(id: string) {
     setMemberIds((prev) => {
       if (prev.includes(id)) return prev.filter((m) => m !== id);
-      if (prev.length >= 10) {
-        toast.error('Só podes escolher até 10 pessoas.');
-        return prev;
-      }
+      if (prev.length >= 10) return prev; // as restantes caixas ficam desativadas
       return [...prev, id];
     });
   }
@@ -61,7 +59,8 @@ export function DowngradeLockScreen({ orgId }: Props) {
   async function handleSave() {
     setSaving(true);
     try {
-      await chooseDowngradeSurvivorsAction(orgId, ministryId, memberIds);
+      const res = await chooseDowngradeSurvivorsAction(orgId, ministryId, memberIds);
+      if (!res.ok) throw new Error(res.message);
       toast.success('Escolha guardada. Estes ficam operacionais; o resto fica só de leitura.');
       qc.invalidateQueries({ queryKey: ['downgrade-lock', orgId] });
       setOpen(false);
@@ -125,13 +124,22 @@ export function DowngradeLockScreen({ orgId }: Props) {
                 Pessoas ativas ({memberIds.length}/10)
               </label>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', marginTop: '0.5rem' }}>
-                {data.members?.map((m) => (
-                  <label key={m.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', cursor: 'pointer' }}>
-                    <input type="checkbox" checked={memberIds.includes(m.id)} onChange={() => toggleMember(m.id)} />
-                    {m.name}
-                  </label>
-                ))}
+                {data.members?.map((m) => {
+                  const checked = memberIds.includes(m.id);
+                  const full = !checked && memberIds.length >= 10;
+                  return (
+                    <label key={m.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minHeight: '2.25rem', fontSize: '0.85rem', cursor: full ? 'not-allowed' : 'pointer', opacity: full ? 0.5 : 1 }}>
+                      <Checkbox checked={checked} disabled={full} onCheckedChange={() => toggleMember(m.id)} />
+                      {m.name}
+                    </label>
+                  );
+                })}
               </div>
+              {memberIds.length >= 10 && (
+                <p style={{ fontSize: '0.75rem', color: 'var(--wis-text-3)', marginTop: '0.4rem' }}>
+                  Chegaste ao limite de 10 pessoas do plano Semente. Desmarca alguém para trocar.
+                </p>
+              )}
             </div>
 
             <button
