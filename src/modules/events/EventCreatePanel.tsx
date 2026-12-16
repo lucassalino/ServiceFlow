@@ -40,9 +40,16 @@ import { reportError } from '@/stores/errorDialogStore';
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 
+/** Data de hoje no fuso do dispositivo, em YYYY-MM-DD. */
+function todayLocal() {
+  return new Date().toLocaleDateString('sv-SE');
+}
+
 const schema = z.object({
   name:         z.string().min(1, 'Nome é obrigatório'),
-  date:         z.string().min(1, 'Data é obrigatória'),
+  // Não se criam eventos no passado (estragariam os relatórios com escalas
+  // a que ninguém pode responder). Hoje é permitido, mesmo com a hora passada.
+  date:         z.string().min(1, 'Data é obrigatória').refine((d) => d >= todayLocal(), 'Escolhe hoje ou uma data futura'),
   time:         z.string().min(1, 'Horário é obrigatório'),
   arrival_time: z.string().nullable().optional(),
   location:     z.string().nullable().optional(),
@@ -625,12 +632,8 @@ export function EventCreatePanel({ onBack, duplicateFrom, onCreated }: Props) {
                   <div className="ep-date-grid">
                     <div className="space-y-1.5">
                       <Label>Data <span style={{ color: 'var(--wis-danger)' }}>*</span></Label>
-                      <DateField value={watch('date') ?? ''} onChange={(v) => setValue('date', v, { shouldValidate: true, shouldDirty: true })} invalid={!!errors.date} />
-                      {watchedDate && watchedDate < new Date().toLocaleDateString('sv-SE') && (
-                        <p style={{ fontSize: '0.75rem', color: 'var(--wis-warning)', marginTop: '0.35rem' }}>
-                          Esta data já passou — o evento vai ficar em «Passados».
-                        </p>
-                      )}
+                      <DateField value={watch('date') ?? ''} onChange={(v) => setValue('date', v, { shouldValidate: true, shouldDirty: true })} invalid={!!errors.date}
+                        minDate={todayLocal()} />
                       {errors.date && <p style={{ fontSize: '0.75rem', color: 'var(--wis-danger)' }}>{errors.date.message}</p>}
                     </div>
                     <div className="space-y-1.5">

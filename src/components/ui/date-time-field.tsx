@@ -36,9 +36,11 @@ interface DateFieldProps {
   id?: string;
   /** Datas antigas (ex.: aniversário): mostra seletor de mês e ano. */
   pastYears?: number;
+  /** Primeiro dia permitido (YYYY-MM-DD); os dias anteriores ficam desativados. */
+  minDate?: string;
 }
 
-export function DateField({ value, onChange, placeholder = 'Escolhe a data', invalid, disabled, clearable, className, id, pastYears }: DateFieldProps) {
+export function DateField({ value, onChange, placeholder = 'Escolhe a data', invalid, disabled, clearable, className, id, pastYears, minDate }: DateFieldProps) {
   const [open, setOpen] = React.useState(false);
   const selected = parseDate(value);
   const label = selected?.toLocaleDateString('pt-PT', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
@@ -58,6 +60,7 @@ export function DateField({ value, onChange, placeholder = 'Escolhe a data', inv
           mode="single"
           selected={selected}
           defaultMonth={selected}
+          {...(minDate ? { disabled: { before: parseDate(minDate)! }, startMonth: parseDate(minDate) } : {})}
           {...(pastYears ? {
             captionLayout: 'dropdown' as const,
             startMonth: new Date(new Date().getFullYear() - pastYears, 0),

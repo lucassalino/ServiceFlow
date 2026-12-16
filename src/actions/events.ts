@@ -60,6 +60,11 @@ export async function createEventAction(orgId: string, payload: EventPayload): P
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) throw new Error('Sessão expirada');
+  // Não se criam eventos no passado. Folga de 1 dia em relação a UTC para os
+  // fusos a oeste (ex.: Brasil à noite já é "amanhã" em UTC); a validação
+  // exata, com o fuso do utilizador, é feita no formulário.
+  const minDate = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  if (!payload.date || payload.date < minDate) throw new Error('Não é possível criar eventos com data passada.');
   // RLS ("events: admins/leaders can write") rejeita quem não for admin/líder
   // desta organização — não há checagem de papel a fazer aqui em cima.
   const { data, error } = await supabase.from('events')
