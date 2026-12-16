@@ -128,13 +128,13 @@ export function FamilySection({ orgId }: { orgId: string }) {
                   </p>
                   <div style={{ display: 'flex', gap: '0.4rem' }}>
                     <Button size="sm" disabled={respond.isPending} onClick={async () => {
-                      try { await respond.mutateAsync({ rowId: r.rowId, accept: true }); toast.success('Confirmado'); }
+                      try { await respond.mutateAsync({ rowId: r.rowId, accept: true }); }
                       catch (e) { reportError(e, 'Erro'); }
                     }}>
                       <Check className="h-3.5 w-3.5" /> Aceitar
                     </Button>
                     <Button size="sm" variant="outline" disabled={respond.isPending} onClick={async () => {
-                      try { await respond.mutateAsync({ rowId: r.rowId, accept: false }); toast.success('Recusado'); }
+                      try { await respond.mutateAsync({ rowId: r.rowId, accept: false }); }
                       catch (e) { reportError(e, 'Erro'); }
                     }}>
                       <X className="h-3.5 w-3.5" /> Recusar

@@ -397,7 +397,6 @@ export function EventEditPanel({ event, onBack }: Props) {
       const keys: Record<string, string> = {};
       for (const s of picked) if (s.musical_key) keys[s.id] = s.musical_key;
       setSongKeys((k) => ({ ...k, ...keys }));
-      toast.success(`${picked.length} música(s) selecionada(s)`);
     } catch (e) {
       reportError(e, 'Erro ao selecionar músicas');
     } finally {
@@ -475,7 +474,6 @@ export function EventEditPanel({ event, onBack }: Props) {
         qc.invalidateQueries({ queryKey: ['event-ministries', event.id] });
         qc.invalidateQueries({ queryKey: ['event-timeline', event.id] });
         qc.invalidateQueries({ queryKey: ['event-activity', event.id] });
-        toast.success('Evento atualizado com sucesso');
         onBack();
       } catch (e: unknown) {
         reportError(e, 'Erro ao guardar');
@@ -645,7 +643,7 @@ export function EventEditPanel({ event, onBack }: Props) {
                         <ZoomIn className="h-8 w-8 text-[color:var(--wis-text)] drop-shadow-lg" />
                       </button>
                       <button type="button" onClick={clearImage}
-                        className="absolute top-2 right-2 z-10 bg-black/60 text-[color:var(--wis-text)] rounded-full p-1 hover:bg-black/80 transition-colors">
+                        className="absolute top-2 right-2 z-10 bg-black/60 text-white rounded-full p-1.5 hover:bg-black/80 transition-colors">
                         <X className="h-3.5 w-3.5" />
                       </button>
                     </div>

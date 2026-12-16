@@ -75,7 +75,6 @@ function AddMinistryDialog({
   async function handleAdd(ministryId: string) {
     try {
       await addMinistry.mutateAsync({ eventId, ministryId });
-      toast.success('Ministério adicionado');
       onOpenChange(false);
     } catch (e: unknown) {
       reportError(e, 'Erro ao adicionar');
@@ -180,7 +179,6 @@ function PersonDialog({
       if (!selectedUserId) { toast.error('Seleciona uma pessoa'); return; }
       try {
         await addPerson.mutateAsync({ eventMinistryId, userId: selectedUserId, functions: selectedFunctions });
-        toast.success('Pessoa adicionada à escala');
         setSelectedUserId(null);
         setSelectedFunctions([]);
         onOpenChange(false);
@@ -191,10 +189,9 @@ function PersonDialog({
       if (!editTarget) return;
       try {
         await updateSchedule.mutateAsync({ id: editTarget.id, functions: selectedFunctions });
-        toast.success('Escala actualizada');
         onOpenChange(false);
       } catch (e: unknown) {
-        reportError(e, 'Erro ao actualizar');
+        reportError(e, 'Erro ao atualizar');
       }
     }
   }
@@ -313,6 +310,7 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
   const { data: assignments = [] } = useEventAssignments(eventId);
   const removeMinistry = useRemoveMinistryFromEvent();
   const removePerson = useRemovePersonFromSchedule();
+  const readdPerson = useAddPersonToSchedule();
   const confirmSchedule = useConfirmSchedule();
   const checkInSchedule = useCheckInSchedule();
   const { activeMembership } = useOrgStore();
@@ -345,7 +343,18 @@ function MinistrySlot({ em, eventId, isAdmin, eventName, eventDate, eventTime }:
   async function handleRemovePerson(schedule: EventSchedule) {
     try {
       await removePerson.mutateAsync({ id: schedule.id, eventMinistryId: em.id });
-      toast.success('Pessoa removida');
+      // Remover é imediato (sem diálogo); o toast deixa desfazer durante uns segundos.
+      const name = schedule.profile?.full_name ?? 'Pessoa';
+      toast(`${name} saiu da escala`, {
+        duration: 6000,
+        action: {
+          label: 'Desfazer',
+          onClick: () => {
+            readdPerson.mutateAsync({ eventMinistryId: em.id, userId: schedule.user_id, functions: schedule.functions ?? [] })
+              .catch((e: unknown) => reportError(e, 'Não foi possível repor a pessoa na escala'));
+          },
+        },
+      });
     } catch (e: unknown) {
       reportError(e, 'Erro');
     }

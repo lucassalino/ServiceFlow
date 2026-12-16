@@ -94,6 +94,14 @@ explicitamente — senão são redirecionadas para `/login` sem aviso.
 **dedup + `upsert` com `onConflict`**, nunca `insert` puro — já causou 500s em
 produção.
 
+### Feedback ao utilizador (toasts, erros, validação)
+- **Sem toast quando o ecrã já mostra o resultado** (item aparece/desaparece na lista, voltar a uma lista atualizada).
+- **Toast** só para ações sem resultado visível (gravar definições, enviar notificações, copiar link). Componente: `AppToaster` (visual WIS, em baixo).
+- **Remoções imediatas** (sem diálogo) → toast com ação **"Desfazer"** que repõe o item.
+- **Erros** → `reportError(e, 'fallback')` (popup com a causa), nunca `toast.error(e.message)`.
+- **Validação de formulário** → mensagem junto ao campo (há ainda toasts antigos por migrar).
+- Uma query que falha sem dados abre o popup de erro (QueryCache em `providers.tsx`).
+
 ### Tipos gerados do Supabase
 Estão desatualizados face às migrações recentes. Para tabelas/RPCs novas,
 faz cast local (`supabase.rpc.bind(supabase) as any`) com comentário a apontar

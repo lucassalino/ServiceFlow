@@ -1,5 +1,6 @@
 'use client';
 
+import { reportError } from '@/stores/errorDialogStore';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
@@ -21,7 +22,7 @@ export default function SetPasswordPage() {
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.updateUser({ password });
-      if (error) { toast.error(error.message); return; }
+      if (error) { reportError(error, 'Não foi possível definir a palavra-passe.'); return; }
       toast.success('Password definida! Bem-vindo(a) 🙌');
       window.location.href = '/';
     } catch {

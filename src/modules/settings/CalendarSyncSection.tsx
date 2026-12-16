@@ -33,7 +33,7 @@ export function CalendarSyncSection({ orgId }: { orgId: string }) {
 
   const create = useMutation({
     mutationFn: () => createCalendarFeedAction(orgId),
-    onSuccess: () => { invalidate(); toast.success('Link criado'); },
+    onSuccess: () => { invalidate(); },
     onError: (e: unknown) => reportError(e, 'Erro'),
   });
 

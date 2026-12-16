@@ -78,15 +78,32 @@ export function UnavailabilitySection() {
         });
       }
       setStartDate(''); setEndDate(''); setRecurringDate(null); setReason(''); setNth(null);
-      toast.success('Indisponibilidade adicionada');
     } catch (e: unknown) {
       reportError(e, 'Erro ao adicionar');
     }
   }
 
-  async function handleRemove(id: string) {
+  async function handleRemove(entry: (typeof entries)[number]) {
     try {
-      await removeUnavailability.mutateAsync(id);
+      await removeUnavailability.mutateAsync(entry.id);
+      // Remover é imediato; durante uns segundos dá para repor tal como estava.
+      const e = entry as unknown as {
+        kind: 'date_range' | 'weekly' | 'monthly_nth'; start_date: string | null; end_date: string | null;
+        weekday: number | null; nth: number | null; period: string | null; reason: string | null;
+      };
+      toast('Indisponibilidade removida', {
+        duration: 6000,
+        action: {
+          label: 'Desfazer',
+          onClick: () => {
+            const payload = e.kind === 'date_range'
+              ? { kind: 'date_range', startDate: e.start_date, endDate: e.end_date, reason: e.reason }
+              : { kind: e.kind, weekday: e.weekday, nth: e.nth ?? undefined, period: e.period, reason: e.reason };
+            addUnavailability.mutateAsync(payload as never)
+              .catch((err: unknown) => reportError(err, 'Não foi possível repor a indisponibilidade'));
+          },
+        },
+      });
     } catch (e: unknown) {
       reportError(e, 'Erro ao remover');
     }
@@ -218,8 +235,9 @@ export function UnavailabilitySection() {
               <p style={{ flex: 1, fontSize: '0.82rem', color: 'var(--wis-text)' }}>{describeUnavailability(e)}</p>
               <button
                 type="button"
-                onClick={() => handleRemove(e.id)}
-                style={{ color: 'var(--wis-text-3)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem', borderRadius: '0.375rem', flexShrink: 0 }}
+                onClick={() => handleRemove(e)}
+                aria-label="Remover indisponibilidade"
+                style={{ color: 'var(--wis-text-3)', background: 'none', border: 'none', cursor: 'pointer', width: '2rem', height: '2rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '0.5rem', flexShrink: 0 }}
                 onMouseEnter={(ev) => (ev.currentTarget.style.color = 'var(--wis-danger)')}
                 onMouseLeave={(ev) => (ev.currentTarget.style.color = 'var(--wis-text-2)')}
               >

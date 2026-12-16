@@ -1,5 +1,6 @@
 'use client';
 
+import { reportError } from '@/stores/errorDialogStore';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { useOrgStore } from '@/stores/orgStore';
@@ -36,7 +37,7 @@ export function FeatureVisibilitySection({ orgId }: { orgId: string }) {
     if (error) {
       // Reverte se falhar.
       setActiveOrg({ ...activeOrg, disabled_features: disabled }, activeMembership);
-      toast.error(error.message);
+      reportError(error, 'Não foi possível alterar a funcionalidade.');
       return;
     }
     toast.success(

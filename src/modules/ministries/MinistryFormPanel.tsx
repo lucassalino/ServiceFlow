@@ -63,10 +63,8 @@ export function MinistryFormPanel({ ministry, onBack }: Props) {
     try {
       if (isEdit && ministry) {
         await updateMinistry.mutateAsync({ id: ministry.id, ...payload });
-        toast.success('Ministério actualizado');
       } else {
         await createMinistry.mutateAsync(payload);
-        toast.success('Ministério criado');
       }
       onBack();
     } catch (e: unknown) {

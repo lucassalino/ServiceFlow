@@ -12,7 +12,6 @@ type Mode = 'login' | 'register';
  * marca a entrar em degradê diagonal, e um painel escuro de cima a baixo na
  * metade direita com o formulário. As abas trocam de modo sem recarregar
  * (/login ↔ /register, com o "voltar" do browser).
- * A variante anterior (painel diagonal animado) está em AuthShell.tsx.
  */
 export function AuthCover({ initialMode }: { initialMode: Mode }) {
   const [mode, setMode] = useState<Mode>(initialMode);

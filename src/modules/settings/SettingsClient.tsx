@@ -172,7 +172,6 @@ export function SettingsClient({ orgId }: Props) {
       fd.append('orgId', activeOrg.id);
       const logoUrl = await uploadOrgLogoAction(fd);
       if (activeMembership) setActiveOrg({ ...activeOrg, logo_url: logoUrl }, activeMembership);
-      toast.success('Logótipo atualizado');
     } catch (err: unknown) {
       reportError(err, 'Erro ao carregar logótipo');
     } finally {
@@ -215,7 +214,6 @@ export function SettingsClient({ orgId }: Props) {
         avatar_url: avatarUrl,
         birthday: profileForm.getValues('birthday') ?? profile?.birthday ?? null,
       });
-      toast.success('Foto de perfil atualizada');
     } catch (err: unknown) {
       reportError(err, 'Erro ao atualizar foto');
     } finally {
@@ -249,7 +247,7 @@ export function SettingsClient({ orgId }: Props) {
       name: data.name,
       updated_at: new Date().toISOString(),
     }).eq('id', orgId);
-    if (error) { toast.error(error.message); return; }
+    if (error) { reportError(error, 'Não foi possível guardar a organização.'); return; }
     if (activeOrg && activeMembership) setActiveOrg({ ...activeOrg, name: data.name }, activeMembership);
     toast.success('Organização atualizada');
   }

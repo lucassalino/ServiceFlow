@@ -106,10 +106,8 @@ export function LiturgyEditorPanel({ liturgy, onClose }: Props) {
     try {
       if (liturgy) {
         await updateLiturgy.mutateAsync({ id: liturgy.id, ...payload });
-        toast.success('Roteiro atualizado');
       } else {
         await createLiturgy.mutateAsync(payload);
-        toast.success('Roteiro criado');
       }
       onClose();
     } catch (e: unknown) {

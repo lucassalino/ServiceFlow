@@ -203,16 +203,14 @@ function AnnouncementFormDialog({
 
   async function handleSubmit() {
     if (!title.trim() || !body.trim()) {
-      toast.error('Preencha o título e o texto do recado');
+      toast.error('Preenche o título e o texto do recado');
       return;
     }
     try {
       if (isEdit) {
         await updateAnnouncement.mutateAsync({ id: (target as Announcement).id, title: title.trim(), body: body.trim(), pinned });
-        toast.success('Recado atualizado');
       } else {
         await createAnnouncement.mutateAsync({ title: title.trim(), body: body.trim(), pinned });
-        toast.success('Recado publicado');
       }
       onOpenChange(false);
     } catch (e: unknown) {

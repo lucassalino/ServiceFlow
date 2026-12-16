@@ -1,5 +1,6 @@
 'use client';
 
+import { reportError } from '@/stores/errorDialogStore';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -149,7 +150,6 @@ export function SongFormPanel({ song, onBack, onSaved }: Props) {
     setShowSuggestions(false);
     setCatalogResults([]);
     setExternalResults([]);
-    toast.success('Preenchido a partir do catálogo');
   }
 
   // Resultado externo (Deezer): nome/artista na hora, BPM/duração num 2º pedido
@@ -196,13 +196,13 @@ export function SongFormPanel({ song, onBack, onSaved }: Props) {
 
     if (isEditing && song) {
       updateSong.mutate({ id: song.id, ...payload }, {
-        onSuccess: (updated) => { toast.success('Música actualizada.'); onSaved?.(updated); onBack(); },
-        onError: () => toast.error('Erro ao actualizar música.'),
+        onSuccess: (updated) => { onSaved?.(updated); onBack(); },
+        onError: (e) => reportError(e, 'Não foi possível guardar a música.'),
       });
     } else {
       createSong.mutate(payload, {
-        onSuccess: (created) => { toast.success('Música criada.'); onSaved?.(created); onBack(); },
-        onError: () => toast.error('Erro ao criar música.'),
+        onSuccess: (created) => { onSaved?.(created); onBack(); },
+        onError: (e) => reportError(e, 'Não foi possível criar a música.'),
       });
     }
   }

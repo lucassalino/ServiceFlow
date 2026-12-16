@@ -1,10 +1,10 @@
 'use client';
 
+import { reportError } from '@/stores/errorDialogStore';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { toast } from 'sonner';
 import { Youtube, Music, FileText, Guitar } from 'lucide-react';
 
 import { useCreateSong, useUpdateSong } from '@/hooks/useSongs';
@@ -133,19 +133,17 @@ export function SongDialog({ song, open, onOpenChange }: SongDialogProps) {
         { id: song.id, ...payload },
         {
           onSuccess: () => {
-            toast.success('Música actualizada.');
             onOpenChange(false);
           },
-          onError: () => toast.error('Erro ao actualizar música.'),
+          onError: (e) => reportError(e, 'Não foi possível guardar a música.'),
         },
       );
     } else {
       createSong.mutate(payload, {
         onSuccess: () => {
-          toast.success('Música criada.');
           onOpenChange(false);
         },
-        onError: () => toast.error('Erro ao criar música.'),
+        onError: (e) => reportError(e, 'Não foi possível criar a música.'),
       });
     }
   }

@@ -55,7 +55,12 @@ export function RegisterForm({ className }: { className?: string }) {
         },
       });
       if (error) {
-        toast.error(error.message || 'Não foi possível criar a conta. Tente novamente mais tarde.');
+        // Mensagens do Supabase vêm em inglês: traduzimos os casos comuns.
+        toast.error(/already registered|already exists/i.test(error.message)
+          ? 'Este e-mail já tem conta. Entre ou recupere a senha.'
+          : /rate limit|too many/i.test(error.message)
+            ? 'Muitas tentativas. Aguarde um minuto e tente de novo.'
+            : 'Não foi possível criar a conta. Tente novamente mais tarde.');
         return;
       }
       // Se a confirmação de email estiver ativa, não há sessão até confirmar.

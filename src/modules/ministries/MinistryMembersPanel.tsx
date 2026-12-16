@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Users } from 'lucide-react';
-import { toast } from 'sonner';
 import { useMinistryMembers, useOrgMembers } from '@/hooks/useMembers';
 import { upsertMinistryMembersAction } from '@/actions/members';
 import { MEMBER_FUNCTIONS, resolveFunction } from '@/lib/constants';
@@ -74,7 +73,6 @@ export function MinistryMembersPanel({ ministry, onBack }: Props) {
         qc.invalidateQueries({ queryKey: ['member-ministries'] }),
         qc.invalidateQueries({ queryKey: ['ministries'] }),
       ]);
-      toast.success('Participantes actualizados');
       onBack();
     } catch (e: unknown) {
       reportError(e, 'Erro ao guardar');

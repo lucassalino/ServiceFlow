@@ -1,7 +1,6 @@
 'use client';
 
 import { CheckCircle2, LogOut, UserCheck, CalendarX2, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
 import { useMyCheckinStatus, useCheckInSelf } from '@/hooks/useCheckin';
 import { formatTime } from '@/lib/utils';
 import { reportError } from '@/stores/errorDialogStore';
@@ -25,7 +24,6 @@ export function CheckinSelfCard({ orgId, compact = false }: Props) {
     if (!status) return;
     try {
       await checkIn.mutateAsync({ scheduleId: status.scheduleId, checkedIn });
-      toast.success(checkedIn ? 'Presença confirmada!' : 'Até à próxima!');
     } catch (e: unknown) {
       reportError(e, 'Erro ao confirmar presença');
     }

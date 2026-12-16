@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { toast } from 'sonner';
 import { useMinistries } from '@/hooks/useMinistries';
 import { useMemberMinistries, useUpsertMemberMinistries } from '@/hooks/useMembers';
 import { MEMBER_FUNCTIONS, resolveFunction } from '@/lib/constants';
@@ -58,7 +57,6 @@ export function MemberMinistriesPanel({ userId, memberName, memberAvatar, onBack
   async function handleSave() {
     try {
       await upsert.mutateAsync({ userId, assignments });
-      toast.success('Ministérios actualizados');
       onBack();
     } catch (e: unknown) {
       reportError(e, 'Erro ao guardar');

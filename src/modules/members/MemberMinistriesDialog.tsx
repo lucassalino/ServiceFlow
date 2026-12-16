@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
 import { useMinistries } from '@/hooks/useMinistries';
 import { useMemberMinistries, useUpsertMemberMinistries } from '@/hooks/useMembers';
 import { MEMBER_FUNCTIONS, resolveFunction } from '@/lib/constants';
@@ -61,7 +60,6 @@ export function MemberMinistriesDialog({ userId, memberName, open, onOpenChange 
   async function handleSave() {
     try {
       await upsert.mutateAsync({ userId, assignments });
-      toast.success('Ministérios actualizados');
       onOpenChange(false);
     } catch (e: unknown) {
       reportError(e, 'Erro ao guardar');

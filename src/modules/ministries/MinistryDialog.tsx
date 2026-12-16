@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
 import { useMinistryMembers } from '@/hooks/useMembers';
 import { useOrgMembers } from '@/hooks/useMembers';
 import { upsertMinistryMembersAction } from '@/actions/members';
@@ -74,7 +73,6 @@ export function MinistryDialog({ ministry, open, onOpenChange }: Props) {
     setSaving(true);
     try {
       await upsertMinistryMembersAction(ministry.id, members);
-      toast.success('Membros actualizados');
       onOpenChange(false);
     } catch (e: unknown) {
       reportError(e, 'Erro ao guardar');

@@ -57,7 +57,6 @@ export function RecurrencesSection({ orgId: _orgId }: { orgId: string }) {
     try {
       if (editing === 'new') {
         await create.mutateAsync(payload);
-        toast.success('Evento recorrente criado');
       } else if (editing) {
         await update.mutateAsync({ id: editing.id, payload });
         toast.success('Alterações guardadas');

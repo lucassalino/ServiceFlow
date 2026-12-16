@@ -148,7 +148,6 @@ export function MembersClient() {
   async function handleRoleChange(member: MemberWithProfile, role: OrgRole) {
     try {
       await updateRole.mutateAsync({ memberId: member.id, role });
-      toast.success('Papel actualizado');
     } catch (e: unknown) {
       if (planLimit.handleError(e)) return;
       reportError(e, 'Erro');

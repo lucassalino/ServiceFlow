@@ -190,7 +190,7 @@ export function ForgotPasswordForm({ className }: { className?: string }) {
           const value = emailForm.getValues('email');
           if (!emailSchema.safeParse({ email: value }).success) {
             emailForm.setFocus('email');
-            toast.error('Escreve o teu email primeiro');
+            toast.error('Digite seu e-mail primeiro');
             return;
           }
           setEmail(value);

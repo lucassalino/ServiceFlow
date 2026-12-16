@@ -60,10 +60,9 @@ export function MinistriesClient() {
   async function handleToggle(m: Ministry) {
     try {
       await toggleActive.mutateAsync({ id: m.id, isActive: !m.is_active });
-      toast.success(m.is_active ? `"${m.name}" desactivado` : `"${m.name}" activado`);
       if (detailMinistry?.id === m.id) setDetailMinistry({ ...m, is_active: !m.is_active });
     } catch (e: unknown) {
-      reportError(e, 'Erro ao actualizar');
+      reportError(e, 'Erro ao atualizar');
     }
   }
 
